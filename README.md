@@ -456,13 +456,35 @@ model metadata.
 Skip this step if all required dependencies are already installed
 and the application is working.
 
-### Step 4: Verify Model Files
 
-Ensure that the trained model and its associated metadata
-are available inside the models directory.
+### Step 4: Verify or Generate Model Files
 
-Model retraining is not required when compatible saved
-model artifacts are available.
+The application requires a trained machine learning model
+and its associated metadata inside the `models/` directory.
+
+#### Option A: Use the Pre-trained Model (Recommended)
+
+If compatible trained model files are included in the
+repository, users can directly start the application.
+
+Running Jupyter notebooks or retraining the model is
+not required.
+
+#### Option B: Train the Model from Scratch
+
+If the trained model files are unavailable, ensure that
+`Dataset.csv` is available inside `data/raw/`.
+
+Open the `notebooks/` directory and execute the notebooks
+in numerical order from 01 to 07 to reproduce the complete
+machine learning development workflow.
+
+Ensure that all required model artifacts and metadata
+are generated successfully before starting the backend.
+
+Use the same Python environment for notebook execution
+and backend development to avoid compatibility issues.
+
 
 ---
 
