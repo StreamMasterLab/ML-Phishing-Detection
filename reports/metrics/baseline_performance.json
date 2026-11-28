@@ -1,0 +1,468 @@
+{
+    "benchmark_type": "baseline",
+    "generated_at": "2026-11-27T19:36:31.304773+00:00",
+    "iterations_per_category": 10,
+    "total_attempted_requests": 40,
+    "results": {
+        "normal_url": {
+            "successful_requests": 10,
+            "failed_requests": 0,
+            "response_statistics": {
+                "minimum_ms": 39.724,
+                "maximum_ms": 2212.384,
+                "mean_ms": 279.815,
+                "median_ms": 57.408,
+                "p95_ms": 1275.236
+            },
+            "detection_statistics": {
+                "minimum_ms": 27.119,
+                "maximum_ms": 1827.01,
+                "mean_ms": 220.539,
+                "median_ms": 36.069,
+                "p95_ms": 1044.628
+            },
+            "backend_total_statistics": {
+                "minimum_ms": 27.121,
+                "maximum_ms": 1827.015,
+                "mean_ms": 220.541,
+                "median_ms": 36.072,
+                "p95_ms": 1044.631
+            },
+            "post_detection_statistics": {
+                "minimum_ms": 0.001,
+                "maximum_ms": 0.005,
+                "mean_ms": 0.002,
+                "median_ms": 0.002,
+                "p95_ms": 0.004
+            },
+            "individual_results": [
+                {
+                    "response_time_ms": 2212.384,
+                    "detection_latency_ms": 1827.01,
+                    "total_latency_ms": 1827.015,
+                    "decision": "ALLOW",
+                    "ml_score": 0.1538762957738972,
+                    "explanation_status": "not_required"
+                },
+                {
+                    "response_time_ms": 72.382,
+                    "detection_latency_ms": 30.481,
+                    "total_latency_ms": 30.484,
+                    "decision": "ALLOW",
+                    "ml_score": 0.1538762957738972,
+                    "explanation_status": "not_required"
+                },
+                {
+                    "response_time_ms": 129.834,
+                    "detection_latency_ms": 88.383,
+                    "total_latency_ms": 88.384,
+                    "decision": "ALLOW",
+                    "ml_score": 0.1538762957738972,
+                    "explanation_status": "not_required"
+                },
+                {
+                    "response_time_ms": 50.781,
+                    "detection_latency_ms": 34.394,
+                    "total_latency_ms": 34.395,
+                    "decision": "ALLOW",
+                    "ml_score": 0.1538762957738972,
+                    "explanation_status": "not_required"
+                },
+                {
+                    "response_time_ms": 50.682,
+                    "detection_latency_ms": 34.502,
+                    "total_latency_ms": 34.504,
+                    "decision": "ALLOW",
+                    "ml_score": 0.1538762957738972,
+                    "explanation_status": "not_required"
+                },
+                {
+                    "response_time_ms": 39.724,
+                    "detection_latency_ms": 27.119,
+                    "total_latency_ms": 27.121,
+                    "decision": "ALLOW",
+                    "ml_score": 0.1538762957738972,
+                    "explanation_status": "not_required"
+                },
+                {
+                    "response_time_ms": 59.721,
+                    "detection_latency_ms": 42.264,
+                    "total_latency_ms": 42.266,
+                    "decision": "ALLOW",
+                    "ml_score": 0.1538762957738972,
+                    "explanation_status": "not_required"
+                },
+                {
+                    "response_time_ms": 73.25,
+                    "detection_latency_ms": 50.665,
+                    "total_latency_ms": 50.666,
+                    "decision": "ALLOW",
+                    "ml_score": 0.1538762957738972,
+                    "explanation_status": "not_required"
+                },
+                {
+                    "response_time_ms": 55.096,
+                    "detection_latency_ms": 32.934,
+                    "total_latency_ms": 32.936,
+                    "decision": "ALLOW",
+                    "ml_score": 0.1538762957738972,
+                    "explanation_status": "not_required"
+                },
+                {
+                    "response_time_ms": 54.293,
+                    "detection_latency_ms": 37.636,
+                    "total_latency_ms": 37.639,
+                    "decision": "ALLOW",
+                    "ml_score": 0.1538762957738972,
+                    "explanation_status": "not_required"
+                }
+            ],
+            "errors": []
+        },
+        "suspicious_login": {
+            "successful_requests": 10,
+            "failed_requests": 0,
+            "response_statistics": {
+                "minimum_ms": 304.444,
+                "maximum_ms": 10908.766,
+                "mean_ms": 1463.927,
+                "median_ms": 352.394,
+                "p95_ms": 6301.227
+            },
+            "detection_statistics": {
+                "minimum_ms": 26.059,
+                "maximum_ms": 364.887,
+                "mean_ms": 69.461,
+                "median_ms": 37.576,
+                "p95_ms": 221.25
+            },
+            "backend_total_statistics": {
+                "minimum_ms": 297.963,
+                "maximum_ms": 10889.312,
+                "mean_ms": 1451.895,
+                "median_ms": 343.519,
+                "p95_ms": 6282.295
+            },
+            "post_detection_statistics": {
+                "minimum_ms": 271.904,
+                "maximum_ms": 10524.425,
+                "mean_ms": 1382.434,
+                "median_ms": 309.817,
+                "p95_ms": 6061.045
+            },
+            "individual_results": [
+                {
+                    "response_time_ms": 10908.766,
+                    "detection_latency_ms": 364.887,
+                    "total_latency_ms": 10889.312,
+                    "decision": "WARN",
+                    "ml_score": 0.8693702061978574,
+                    "explanation_status": "completed"
+                },
+                {
+                    "response_time_ms": 352.18,
+                    "detection_latency_ms": 31.227,
+                    "total_latency_ms": 341.383,
+                    "decision": "WARN",
+                    "ml_score": 0.8693702061978574,
+                    "explanation_status": "completed"
+                },
+                {
+                    "response_time_ms": 659.955,
+                    "detection_latency_ms": 42.368,
+                    "total_latency_ms": 631.288,
+                    "decision": "WARN",
+                    "ml_score": 0.8693702061978574,
+                    "explanation_status": "completed"
+                },
+                {
+                    "response_time_ms": 340.915,
+                    "detection_latency_ms": 42.416,
+                    "total_latency_ms": 333.251,
+                    "decision": "WARN",
+                    "ml_score": 0.8693702061978574,
+                    "explanation_status": "completed"
+                },
+                {
+                    "response_time_ms": 337.902,
+                    "detection_latency_ms": 31.387,
+                    "total_latency_ms": 331.249,
+                    "decision": "WARN",
+                    "ml_score": 0.8693702061978574,
+                    "explanation_status": "completed"
+                },
+                {
+                    "response_time_ms": 382.091,
+                    "detection_latency_ms": 38.975,
+                    "total_latency_ms": 372.7,
+                    "decision": "WARN",
+                    "ml_score": 0.8693702061978574,
+                    "explanation_status": "completed"
+                },
+                {
+                    "response_time_ms": 669.79,
+                    "detection_latency_ms": 45.694,
+                    "total_latency_ms": 651.496,
+                    "decision": "WARN",
+                    "ml_score": 0.8693702061978574,
+                    "explanation_status": "completed"
+                },
+                {
+                    "response_time_ms": 304.444,
+                    "detection_latency_ms": 26.059,
+                    "total_latency_ms": 297.963,
+                    "decision": "WARN",
+                    "ml_score": 0.8693702061978574,
+                    "explanation_status": "completed"
+                },
+                {
+                    "response_time_ms": 330.615,
+                    "detection_latency_ms": 35.42,
+                    "total_latency_ms": 324.648,
+                    "decision": "WARN",
+                    "ml_score": 0.8693702061978574,
+                    "explanation_status": "completed"
+                },
+                {
+                    "response_time_ms": 352.607,
+                    "detection_latency_ms": 36.177,
+                    "total_latency_ms": 345.656,
+                    "decision": "WARN",
+                    "ml_score": 0.8693702061978574,
+                    "explanation_status": "completed"
+                }
+            ],
+            "errors": []
+        },
+        "ip_based_url": {
+            "successful_requests": 10,
+            "failed_requests": 0,
+            "response_statistics": {
+                "minimum_ms": 38.393,
+                "maximum_ms": 69.699,
+                "mean_ms": 50.273,
+                "median_ms": 48.372,
+                "p95_ms": 65.126
+            },
+            "detection_statistics": {
+                "minimum_ms": 24.856,
+                "maximum_ms": 46.917,
+                "mean_ms": 31.931,
+                "median_ms": 27.777,
+                "p95_ms": 44.718
+            },
+            "backend_total_statistics": {
+                "minimum_ms": 24.858,
+                "maximum_ms": 46.919,
+                "mean_ms": 31.933,
+                "median_ms": 27.779,
+                "p95_ms": 44.72
+            },
+            "post_detection_statistics": {
+                "minimum_ms": 0.001,
+                "maximum_ms": 0.003,
+                "mean_ms": 0.002,
+                "median_ms": 0.002,
+                "p95_ms": 0.003
+            },
+            "individual_results": [
+                {
+                    "response_time_ms": 43.545,
+                    "detection_latency_ms": 36.006,
+                    "total_latency_ms": 36.009,
+                    "decision": "ALLOW",
+                    "ml_score": 0.5756572072584657,
+                    "explanation_status": "not_required"
+                },
+                {
+                    "response_time_ms": 59.537,
+                    "detection_latency_ms": 46.917,
+                    "total_latency_ms": 46.919,
+                    "decision": "ALLOW",
+                    "ml_score": 0.5756572072584657,
+                    "explanation_status": "not_required"
+                },
+                {
+                    "response_time_ms": 69.699,
+                    "detection_latency_ms": 26.494,
+                    "total_latency_ms": 26.495,
+                    "decision": "ALLOW",
+                    "ml_score": 0.5756572072584657,
+                    "explanation_status": "not_required"
+                },
+                {
+                    "response_time_ms": 51.171,
+                    "detection_latency_ms": 27.162,
+                    "total_latency_ms": 27.164,
+                    "decision": "ALLOW",
+                    "ml_score": 0.5756572072584657,
+                    "explanation_status": "not_required"
+                },
+                {
+                    "response_time_ms": 44.532,
+                    "detection_latency_ms": 24.856,
+                    "total_latency_ms": 24.858,
+                    "decision": "ALLOW",
+                    "ml_score": 0.5756572072584657,
+                    "explanation_status": "not_required"
+                },
+                {
+                    "response_time_ms": 45.996,
+                    "detection_latency_ms": 26.682,
+                    "total_latency_ms": 26.684,
+                    "decision": "ALLOW",
+                    "ml_score": 0.5756572072584657,
+                    "explanation_status": "not_required"
+                },
+                {
+                    "response_time_ms": 50.748,
+                    "detection_latency_ms": 33.609,
+                    "total_latency_ms": 33.611,
+                    "decision": "ALLOW",
+                    "ml_score": 0.5756572072584657,
+                    "explanation_status": "not_required"
+                },
+                {
+                    "response_time_ms": 41.046,
+                    "detection_latency_ms": 27.401,
+                    "total_latency_ms": 27.403,
+                    "decision": "ALLOW",
+                    "ml_score": 0.5756572072584657,
+                    "explanation_status": "not_required"
+                },
+                {
+                    "response_time_ms": 38.393,
+                    "detection_latency_ms": 28.154,
+                    "total_latency_ms": 28.156,
+                    "decision": "ALLOW",
+                    "ml_score": 0.5756572072584657,
+                    "explanation_status": "not_required"
+                },
+                {
+                    "response_time_ms": 58.058,
+                    "detection_latency_ms": 42.031,
+                    "total_latency_ms": 42.033,
+                    "decision": "ALLOW",
+                    "ml_score": 0.5756572072584657,
+                    "explanation_status": "not_required"
+                }
+            ],
+            "errors": []
+        },
+        "long_suspicious_url": {
+            "successful_requests": 10,
+            "failed_requests": 0,
+            "response_statistics": {
+                "minimum_ms": 260.09,
+                "maximum_ms": 699.47,
+                "mean_ms": 378.48,
+                "median_ms": 315.314,
+                "p95_ms": 674.848
+            },
+            "detection_statistics": {
+                "minimum_ms": 22.576,
+                "maximum_ms": 41.125,
+                "mean_ms": 30.428,
+                "median_ms": 30.665,
+                "p95_ms": 39.074
+            },
+            "backend_total_statistics": {
+                "minimum_ms": 253.498,
+                "maximum_ms": 672.944,
+                "mean_ms": 369.336,
+                "median_ms": 308.897,
+                "p95_ms": 655.144
+            },
+            "post_detection_statistics": {
+                "minimum_ms": 229.594,
+                "maximum_ms": 641.479,
+                "mean_ms": 338.909,
+                "median_ms": 274.454,
+                "p95_ms": 626.129
+            },
+            "individual_results": [
+                {
+                    "response_time_ms": 333.292,
+                    "detection_latency_ms": 34.491,
+                    "total_latency_ms": 325.96,
+                    "decision": "WARN",
+                    "ml_score": 0.8658591035791584,
+                    "explanation_status": "completed"
+                },
+                {
+                    "response_time_ms": 335.976,
+                    "detection_latency_ms": 41.125,
+                    "total_latency_ms": 329.423,
+                    "decision": "WARN",
+                    "ml_score": 0.8658591035791584,
+                    "explanation_status": "completed"
+                },
+                {
+                    "response_time_ms": 699.47,
+                    "detection_latency_ms": 31.465,
+                    "total_latency_ms": 672.944,
+                    "decision": "WARN",
+                    "ml_score": 0.8658591035791584,
+                    "explanation_status": "completed"
+                },
+                {
+                    "response_time_ms": 365.649,
+                    "detection_latency_ms": 26.797,
+                    "total_latency_ms": 357.678,
+                    "decision": "WARN",
+                    "ml_score": 0.8658591035791584,
+                    "explanation_status": "completed"
+                },
+                {
+                    "response_time_ms": 280.197,
+                    "detection_latency_ms": 22.576,
+                    "total_latency_ms": 273.883,
+                    "decision": "WARN",
+                    "ml_score": 0.8658591035791584,
+                    "explanation_status": "completed"
+                },
+                {
+                    "response_time_ms": 297.337,
+                    "detection_latency_ms": 31.223,
+                    "total_latency_ms": 291.833,
+                    "decision": "WARN",
+                    "ml_score": 0.8658591035791584,
+                    "explanation_status": "completed"
+                },
+                {
+                    "response_time_ms": 284.827,
+                    "detection_latency_ms": 30.107,
+                    "total_latency_ms": 278.902,
+                    "decision": "WARN",
+                    "ml_score": 0.8658591035791584,
+                    "explanation_status": "completed"
+                },
+                {
+                    "response_time_ms": 644.755,
+                    "detection_latency_ms": 26.02,
+                    "total_latency_ms": 633.389,
+                    "decision": "WARN",
+                    "ml_score": 0.8658591035791584,
+                    "explanation_status": "completed"
+                },
+                {
+                    "response_time_ms": 283.203,
+                    "detection_latency_ms": 36.568,
+                    "total_latency_ms": 275.854,
+                    "decision": "WARN",
+                    "ml_score": 0.8658591035791584,
+                    "explanation_status": "completed"
+                },
+                {
+                    "response_time_ms": 260.09,
+                    "detection_latency_ms": 23.904,
+                    "total_latency_ms": 253.498,
+                    "decision": "WARN",
+                    "ml_score": 0.8658591035791584,
+                    "explanation_status": "completed"
+                }
+            ],
+            "errors": []
+        }
+    }
+}

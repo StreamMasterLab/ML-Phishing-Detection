@@ -1,0 +1,117 @@
+{
+    "positive_class_score": 0.46437950138957035,
+    "base_value": 0.4998404405242457,
+    "reconstructed_score": 0.4643795013894575,
+    "additivity_error": 1.1285417045314716e-13,
+    "top_contributions": [
+        {
+            "feature": "is_https",
+            "description": "HTTPS usage",
+            "value": 0.0,
+            "contribution": -0.2419137282059456,
+            "direction": "decreases_class_1_score"
+        },
+        {
+            "feature": "digit_ratio",
+            "description": "Digit proportion",
+            "value": 0.10526315789473684,
+            "contribution": 0.14095974767450314,
+            "direction": "increases_class_1_score"
+        },
+        {
+            "feature": "digit_cnt",
+            "description": "Number of digits",
+            "value": 6.0,
+            "contribution": 0.11368136980847411,
+            "direction": "increases_class_1_score"
+        },
+        {
+            "feature": "entropy",
+            "description": "URL character randomness",
+            "value": 4.734132286391221,
+            "contribution": 0.06517935715059184,
+            "direction": "increases_class_1_score"
+        },
+        {
+            "feature": "subdom_cnt",
+            "description": "Number of subdomains",
+            "value": 2.0,
+            "contribution": -0.058211826996960904,
+            "direction": "decreases_class_1_score"
+        }
+    ],
+    "positive_reasons": [
+        {
+            "feature": "digit_ratio",
+            "description": "Digit proportion",
+            "value": 0.10526315789473684,
+            "contribution": 0.14095974767450314,
+            "direction": "increases_class_1_score"
+        },
+        {
+            "feature": "digit_cnt",
+            "description": "Number of digits",
+            "value": 6.0,
+            "contribution": 0.11368136980847411,
+            "direction": "increases_class_1_score"
+        },
+        {
+            "feature": "entropy",
+            "description": "URL character randomness",
+            "value": 4.734132286391221,
+            "contribution": 0.06517935715059184,
+            "direction": "increases_class_1_score"
+        },
+        {
+            "feature": "url_len",
+            "description": "Total URL length",
+            "value": 57.0,
+            "contribution": 0.02631852194192877,
+            "direction": "increases_class_1_score"
+        },
+        {
+            "feature": "dash_cnt",
+            "description": "Number of hyphens",
+            "value": 1.0,
+            "contribution": 0.02391082831667432,
+            "direction": "increases_class_1_score"
+        }
+    ],
+    "negative_reasons": [
+        {
+            "feature": "is_https",
+            "description": "HTTPS usage",
+            "value": 0.0,
+            "contribution": -0.2419137282059456,
+            "direction": "decreases_class_1_score"
+        },
+        {
+            "feature": "subdom_cnt",
+            "description": "Number of subdomains",
+            "value": 2.0,
+            "contribution": -0.058211826996960904,
+            "direction": "decreases_class_1_score"
+        },
+        {
+            "feature": "tld_len",
+            "description": "Domain suffix length",
+            "value": 0.0,
+            "contribution": -0.038473225576946164,
+            "direction": "decreases_class_1_score"
+        },
+        {
+            "feature": "query_len",
+            "description": "Query string length",
+            "value": 9.0,
+            "contribution": -0.02866939374122151,
+            "direction": "decreases_class_1_score"
+        },
+        {
+            "feature": "slash_cnt",
+            "description": "Number of forward slashes",
+            "value": 4.0,
+            "contribution": -0.019301361010349877,
+            "direction": "decreases_class_1_score"
+        }
+    ]
+}

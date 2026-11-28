@@ -1,0 +1,6 @@
+URL,Score,Predicted Label,Top Positive Features
+https://www.example.com,0.002064684886352417,0,is_https
+https://example.org/account,0.9688855747089709,1,"path_len, subdom_cnt, is_https"
+http://192.0.2.10/login,0.5756572072584657,0,"digit_ratio, digit_cnt, subdom_cnt"
+http://secure-login.example.test/verify,0.06814356604672307,0,"path_len, entropy, dash_cnt"
+https://login.account.example.test/update?id=123456789,0.8596339595496769,1,"digit_ratio, digit_cnt, is_https"

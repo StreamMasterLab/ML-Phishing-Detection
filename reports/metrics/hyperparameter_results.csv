@@ -1,0 +1,4 @@
+Model,Best CV AP,Best Parameters,Tuning Time (s)
+Logistic Regression,0.8688714328592217,{'classifier__C': 0.1},79.90810850000707
+Decision Tree,0.9079557444351011,"{'min_samples_split': 2, 'min_samples_leaf': 8, 'max_depth': 10, 'criterion': 'entropy'}",55.29709960000764
+Random Forest,0.9488497299819226,"{'n_estimators': 200, 'min_samples_split': 2, 'min_samples_leaf': 4, 'max_features': 'sqrt', 'max_depth': None}",243.3829742999951

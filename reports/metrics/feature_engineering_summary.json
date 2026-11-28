@@ -1,0 +1,33 @@
+{
+    "original_records": 115231,
+    "engineered_records": 115230,
+    "failed_records": 1,
+    "numerical_features": 22,
+    "unique_domain_groups": 93354,
+    "feature_version": "1.0",
+    "tldextract_version": "5.1.2",
+    "feature_columns": [
+        "url_len",
+        "dom_len",
+        "is_ip",
+        "tld_len",
+        "subdom_cnt",
+        "letter_cnt",
+        "digit_cnt",
+        "special_cnt",
+        "eq_cnt",
+        "qm_cnt",
+        "amp_cnt",
+        "dot_cnt",
+        "dash_cnt",
+        "under_cnt",
+        "letter_ratio",
+        "digit_ratio",
+        "spec_ratio",
+        "is_https",
+        "slash_cnt",
+        "entropy",
+        "path_len",
+        "query_len"
+    ]
+}

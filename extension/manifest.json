@@ -1,0 +1,52 @@
+{
+  "manifest_version": 3,
+
+  "name": "AI Phishing Detection",
+
+  "version": "1.6.0",
+
+  "description": "AI-powered phishing detection with threat intelligence and automatic browser protection.",
+
+  "permissions": ["activeTab", "storage", "declarativeNetRequest", "alarms"],
+
+  "host_permissions": ["http://*/*", "https://*/*"],
+
+  "background": {
+    "service_worker": "background.js"
+  },
+
+  "action": {
+    "default_popup": "popup.html"
+  },
+
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+
+      "exclude_matches": ["http://127.0.0.1/*", "http://localhost/*"],
+
+      "js": ["content.js"],
+
+      "run_at": "document_start",
+
+      "all_frames": false
+    }
+  ],
+
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "test_rules",
+        "enabled": true,
+        "path": "rules.json"
+      }
+    ]
+  },
+
+  "web_accessible_resources": [
+    {
+      "resources": ["threat_blocked.html", "navigation_gate.html"],
+      "matches": ["http://*/*", "https://*/*"]
+    }
+  ]
+}

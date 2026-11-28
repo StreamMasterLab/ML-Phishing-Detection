@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>AI Phishing Detection</title>
+
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+    <header>
+      <h1>AI Phishing Detection</h1>
+
+      <p>Intelligent Browser Protection</p>
+    </header>
+
+    <div id="backend-status" class="status">Checking backend connection...</div>
+
+    <section id="protection-panel">
+      <h3>Browser Protection</h3>
+
+      <p id="protection-status">Checking protection status...</p>
+
+      <div class="metric">
+        <span>Installed Threat Rules</span>
+
+        <strong id="rule-count">0</strong>
+      </div>
+
+      <div class="metric">
+        <span>Last Synchronization</span>
+
+        <strong id="last-sync">--</strong>
+      </div>
+
+      <div class="metric">
+        <span>Feed Expiry</span>
+
+        <strong id="feed-expiry">--</strong>
+      </div>
+
+      <button id="sync-rules-btn">Refresh Threat Protection</button>
+    </section>
+    <main>
+      <label for="url-input"> Website URL </label>
+
+      <input
+        type="text"
+        id="url-input"
+        maxlength="8192"
+        placeholder="https://example.com"
+        autocomplete="off"
+        spellcheck="false"
+      />
+
+      <button id="current-tab-btn">Use Current Website</button>
+
+      <button id="analyze-btn">Analyze URL</button>
+
+      <section id="result" hidden>
+        <h2 id="decision"></h2>
+
+        <p id="message"></p>
+
+        <div class="metric">
+          <span>ML Class-1 Score</span>
+
+          <strong id="ml-score">--</strong>
+        </div>
+
+        <div class="metric">
+          <span>Threat Intelligence</span>
+
+          <strong id="threat-status">--</strong>
+        </div>
+
+        <div class="metric">
+          <span>Analysis Time</span>
+
+          <strong id="latency">--</strong>
+        </div>
+
+        <h3>Detection Reasons</h3>
+
+        <ul id="reasons"></ul>
+      </section>
+
+      <p id="error-message" role="alert"></p>
+    </main>
+
+    <footer>
+      <p>
+        Research prototype — known-threat rules and experimental ML navigation
+        checks
+      </p>
+    </footer>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

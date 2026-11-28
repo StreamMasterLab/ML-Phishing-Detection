@@ -1,0 +1,491 @@
+
+"use strict";
+
+const NavigationAuthorization = (() => {
+
+    const RULE_ID_START = 20000;
+    const RULE_ID_END = 20999;
+
+    const EXPIRY_PREFIX =
+        "navigation_permission_expiry_";
+
+    const PERMISSION_DURATION = 30000;
+
+    const SAFE_TEST_URL =
+        "http://127.0.0.1:8080/safe_test.html";
+
+    const pendingTabs = new Set();
+
+    let operationQueue = Promise.resolve();
+
+
+    // ==========================================
+    // SERIALIZE RULE OPERATIONS
+    // ==========================================
+
+    function queueOperation(operation) {
+
+        const next = operationQueue.then(
+            operation,
+            operation
+        );
+
+        operationQueue = next.catch(() => {});
+
+        return next;
+    }
+
+
+    // ==========================================
+    // IDENTIFY MANAGED PERMISSIONS
+    // ==========================================
+
+    function isManagedRule(rule) {
+
+        return (
+            rule.id >= RULE_ID_START &&
+            rule.id <= RULE_ID_END
+        );
+    }
+
+
+    // ==========================================
+    // GENERATE UNIQUE RULE ID
+    // ==========================================
+
+    function allocateRuleId(rules) {
+
+        const usedIds = new Set(
+            rules.map(rule => rule.id)
+        );
+
+        for (
+            let id = RULE_ID_START;
+            id <= RULE_ID_END;
+            id++
+        ) {
+
+            if (!usedIds.has(id)) {
+
+                return id;
+            }
+        }
+
+        throw new Error(
+            "Navigation permission limit reached"
+        );
+    }
+
+
+    // ==========================================
+    // REMOVE TEMPORARY PERMISSION
+    // ==========================================
+
+    async function removePermission(ruleId) {
+
+        await chrome.declarativeNetRequest
+            .updateSessionRules({
+
+                removeRuleIds: [ruleId]
+            });
+
+        await chrome.alarms.clear(
+            EXPIRY_PREFIX + ruleId
+        );
+    }
+
+
+    // ==========================================
+    // CLEAN UP PERMISSIONS FOR ONE TAB
+    // ==========================================
+
+    async function cleanupForTab(tabId) {
+
+        return queueOperation(async () => {
+
+            const rules =
+                await chrome.declarativeNetRequest
+                    .getSessionRules();
+
+            const permissions = rules.filter(
+
+                rule =>
+                    isManagedRule(rule) &&
+                    rule.condition.tabIds?.includes(
+                        tabId
+                    )
+            );
+
+            for (const rule of permissions) {
+
+                await removePermission(rule.id);
+
+                console.log(
+                    "Temporary permission removed",
+                    tabId,
+                    rule.id
+                );
+            }
+        });
+    }
+
+
+    // ==========================================
+    // AUTHORIZE NAVIGATION
+    // ==========================================
+
+    async function authorize(rawURL, sender) {
+
+        const url =
+            URLValidator.validate(rawURL);
+
+        // Public website authorization
+        // remains disabled during testing.
+
+        if (url !== SAFE_TEST_URL) {
+
+            throw new Error(
+                "Destination outside authorization scope"
+            );
+        }
+
+        const tabId = sender.tab?.id;
+
+        if (
+            !Number.isInteger(tabId) ||
+            sender.frameId !== 0
+        ) {
+
+            throw new Error(
+                "Invalid browser context"
+            );
+        }
+
+        if (pendingTabs.has(tabId)) {
+
+            throw new Error(
+                "Authorization already pending for this tab"
+            );
+        }
+
+        pendingTabs.add(tabId);
+
+        try {
+
+            const expectedGate =
+                chrome.runtime.getURL(
+                    "navigation_gate.html"
+                ) + "#" + url;
+
+            if (sender.url !== expectedGate) {
+
+                throw new Error(
+                    "Unauthorized navigation request"
+                );
+            }
+
+            const result = await analyzeURL(url);
+
+            if (
+                result.decision !== "ALLOW" ||
+                result.known_threat !== false
+            ) {
+
+                throw new Error(
+                    "Navigation was not approved"
+                );
+            }
+
+            return await queueOperation(async () => {
+
+                const tab =
+                    await chrome.tabs.get(tabId);
+
+                if (
+                    tab.url !== expectedGate ||
+                    (
+                        tab.pendingUrl &&
+                        tab.pendingUrl !== expectedGate
+                    )
+                ) {
+
+                    throw new Error(
+                        "Navigation context changed"
+                    );
+                }
+
+                const existingRules =
+                    await chrome.declarativeNetRequest
+                        .getSessionRules();
+
+                const existingPermission =
+                    existingRules.some(
+
+                        rule =>
+                            isManagedRule(rule) &&
+                            rule.condition.tabIds
+                                ?.includes(tabId)
+                    );
+
+                if (existingPermission) {
+
+                    throw new Error(
+                        "Tab already has a permission"
+                    );
+                }
+
+                const ruleId =
+                    allocateRuleId(existingRules);
+
+                const escapedURL = url.replace(
+                    /[.*+?^${}()|[\]\\]/g,
+                    "\\$&"
+                );
+
+                let installed = false;
+
+                try {
+
+                    await chrome.alarms.create(
+
+                        EXPIRY_PREFIX + ruleId,
+
+                        {
+                            when:
+                                Date.now() +
+                                PERMISSION_DURATION
+                        }
+                    );
+
+                    await chrome.declarativeNetRequest
+                        .updateSessionRules({
+
+                            addRules: [
+
+                                {
+                                    id: ruleId,
+
+                                    priority: 100,
+
+                                    action: {
+                                        type: "allow"
+                                    },
+
+                                    condition: {
+
+                                        regexFilter:
+                                            "^" +
+                                            escapedURL +
+                                            "$",
+
+                                        isUrlFilterCaseSensitive:
+                                            true,
+
+                                        resourceTypes: [
+                                            "main_frame"
+                                        ],
+
+                                        requestMethods: [
+                                            "get"
+                                        ],
+
+                                        tabIds: [
+                                            tabId
+                                        ]
+                                    }
+                                }
+                            ]
+                        });
+
+                    installed = true;
+
+                    await chrome.tabs.update(
+                        tabId,
+                        { url: url }
+                    );
+
+                    console.log(
+                        "Navigation authorized",
+                        {
+                            tabId,
+                            ruleId
+                        }
+                    );
+
+                    return {
+                        authorized: true,
+                        tabId: tabId,
+                        ruleId: ruleId
+                    };
+
+                } catch (error) {
+
+                    if (installed) {
+
+                        await removePermission(ruleId);
+
+                    } else {
+
+                        await chrome.alarms.clear(
+                            EXPIRY_PREFIX + ruleId
+                        );
+                    }
+
+                    throw error;
+                }
+            });
+
+        } finally {
+
+            pendingTabs.delete(tabId);
+        }
+    }
+
+
+    // ==========================================
+    // NAVIGATION COMPLETION
+    // ==========================================
+
+    chrome.tabs.onUpdated.addListener(
+
+        (tabId, changeInfo, tab) => {
+
+            if (
+
+                changeInfo.status === "complete" &&
+
+                !tab.url?.startsWith(
+
+                    chrome.runtime.getURL(
+                        "navigation_gate.html"
+                    )
+                )
+            ) {
+
+                cleanupForTab(tabId)
+                    .catch(console.error);
+            }
+        }
+    );
+
+
+    // ==========================================
+    // TAB CLOSED
+    // ==========================================
+
+    chrome.tabs.onRemoved.addListener(tabId => {
+
+        cleanupForTab(tabId)
+            .catch(console.error);
+    });
+
+
+    // ==========================================
+    // PERMISSION EXPIRY
+    // ==========================================
+
+    chrome.alarms.onAlarm.addListener(alarm => {
+
+        if (
+            !alarm.name.startsWith(EXPIRY_PREFIX)
+        ) {
+
+            return;
+        }
+
+        const ruleId = Number(
+
+            alarm.name.slice(
+                EXPIRY_PREFIX.length
+            )
+        );
+
+        if (
+            Number.isInteger(ruleId) &&
+            ruleId >= RULE_ID_START &&
+            ruleId <= RULE_ID_END
+        ) {
+
+            queueOperation(async () => {
+
+                // Ignore an old expiry event if a
+                // newer alarm exists for this ID.
+
+                const currentAlarm =
+                    await chrome.alarms.get(
+                        EXPIRY_PREFIX + ruleId
+                    );
+
+                if (
+                    currentAlarm &&
+                    currentAlarm.scheduledTime >
+                        Date.now()
+                ) {
+                    return;
+                }
+
+                await removePermission(ruleId);
+
+            }).catch(console.error);
+        }
+    });
+
+
+    // ==========================================
+    // REMOVE LEGACY AND ORPHANED PERMISSIONS
+    // ==========================================
+
+    function initialize() {
+
+        return queueOperation(async () => {
+
+            const rules =
+                await chrome.declarativeNetRequest
+                    .getSessionRules();
+
+            for (const rule of rules) {
+
+                if (rule.id === 9200) {
+
+                    await chrome.declarativeNetRequest
+                        .updateSessionRules({
+
+                            removeRuleIds: [9200]
+                        });
+
+                } else if (isManagedRule(rule)) {
+
+                    const alarm =
+                        await chrome.alarms.get(
+                            EXPIRY_PREFIX + rule.id
+                        );
+
+                    if (
+                        !alarm ||
+                        alarm.scheduledTime <= Date.now()
+                    ) {
+
+                        await removePermission(rule.id);
+                    }
+                }
+            }
+
+            await chrome.alarms.clear(
+                "navigation_permission_expiry"
+            );
+        });
+    }
+
+    initialize().catch(console.error);
+
+
+    return {
+
+        authorize,
+
+        cleanupForTab,
+
+        initialize
+    };
+
+})();

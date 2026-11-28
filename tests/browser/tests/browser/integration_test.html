@@ -1,0 +1,179 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Phishing Detection Integration Test</title>
+
+    <style>
+
+        body {
+            font-family: "Segoe UI", sans-serif;
+            background: #0c0918;
+            color: #ffffff;
+            padding: 40px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #a78bfa;
+        }
+
+        .card {
+            background: #1c142e;
+            padding: 24px;
+            margin-bottom: 20px;
+            border-radius: 14px;
+            border: 1px solid #382650;
+        }
+
+        a {
+            display: block;
+            padding: 12px;
+            margin: 10px 0;
+            background: #30204d;
+            color: #ddd6fe;
+            text-decoration: none;
+            border-radius: 8px;
+        }
+
+        a:hover {
+            background: #50328a;
+        }
+
+        .safe {
+            color: #5eead4;
+        }
+
+        .danger {
+            color: #fb7185;
+        }
+
+        .warning {
+            color: #fbbf24;
+        }
+
+        p {
+            color: #c4b5d9;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>AI Phishing Detection</h1>
+
+    <p>Browser Integration Testing Environment</p>
+
+    <div class="card">
+
+        <h2 class="safe">
+            Test 1 — Public Websites
+        </h2>
+
+        <a href="https://www.google.com/">
+            Google Homepage
+        </a>
+
+        <a href="https://www.python.org/about/">
+            Python Internal Page
+        </a>
+
+        <a href="https://github.com/topics/machine-learning">
+            GitHub Internal Page
+        </a>
+
+        <a href="https://en.wikipedia.org/wiki/Machine_learning">
+            Wikipedia Internal Page
+        </a>
+
+    </div>
+
+    <div class="card">
+
+        <h2 class="safe">
+            Test 2 — Query Parameters
+        </h2>
+
+        <a href="https://example.com/?test=123">
+            Example URL with Query Parameter
+        </a>
+
+    </div>
+
+    <div class="card">
+
+        <h2 class="danger">
+            Test 3 — Synthetic Phishing URLs
+        </h2>
+
+        <a href="https://secure-login.example.test/account/verify?id=123456">
+            Suspicious Account Verification
+        </a>
+
+        <a href="https://account-verification.example.test/security/update/password/confirm?session=123456789">
+            Suspicious Password Verification
+        </a>
+
+    </div>
+
+    <div class="card">
+
+        <h2 class="warning">
+            Test 4 — New Tab Navigation
+        </h2>
+
+        <a href="https://www.python.org/about/"
+           target="_blank"
+           rel="noopener noreferrer">
+
+            Open Python in New Tab
+
+        </a>
+
+        <a href="https://secure-login.example.test/account/verify?id=123456"
+           target="_blank"
+           rel="noopener noreferrer">
+
+            Open Synthetic Phishing URL in New Tab
+
+        </a>
+
+    </div>
+
+    <div class="card">
+
+        <h2 class="safe">
+            Test 5 — Local Safe Website
+        </h2>
+
+        <a href="http://127.0.0.1:8080/safe_test.html">
+            Local Safe Navigation
+        </a>
+
+    </div>
+
+    <p>
+        All suspicious URLs use reserved synthetic domains.
+        No real phishing websites are included.
+    </p>
+
+</div>
+
+</body>
+
+</html>

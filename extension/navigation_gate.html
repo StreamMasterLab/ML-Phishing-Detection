@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>AI Security Navigation Gate</title>
+
+    <link rel="stylesheet" href="navigation_gate.css" />
+  </head>
+
+  <body>
+    <main class="security-card">
+      <div id="spinner" class="spinner"></div>
+
+      <p class="security-label">AI BROWSER PROTECTION</p>
+
+      <h1 id="status-title">Analyzing Website</h1>
+
+      <p id="status-message">
+        Please wait while our security engine analyzes the requested
+        destination.
+      </p>
+
+      <section class="details">
+        <div class="detail-row">
+          <span>Destination</span>
+          <strong id="destination">--</strong>
+        </div>
+
+        <div class="detail-row">
+          <span>ML Score</span>
+          <strong id="ml-score">Pending</strong>
+        </div>
+
+        <div class="detail-row">
+          <span>Decision</span>
+          <strong id="decision">Checking</strong>
+        </div>
+
+        <div class="detail-row">
+          <span>Analysis Time</span>
+          <strong id="latency">--</strong>
+        </div>
+      </section>
+
+      <section class="details">
+        <h3>Security Explanation</h3>
+
+        <ul id="reasons"></ul>
+      </section>
+
+      <button id="return-btn">Return to Safety</button>
+
+      <footer>Machine Learning • Threat Intelligence • Explainable AI</footer>
+    </main>
+
+    <script src="url_validator.js"></script>
+    <script src="navigation_gate.js"></script>
+  </body>
+</html>

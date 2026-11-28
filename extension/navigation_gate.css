@@ -1,0 +1,134 @@
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #0c0918;
+    color: #f5f3ff;
+    font-family: "Segoe UI", sans-serif;
+}
+
+.security-card {
+    width: 100%;
+    max-width: 650px;
+    padding: 35px;
+    background: #191226;
+    border: 1px solid #392b50;
+    border-radius: 24px;
+    text-align: center;
+}
+
+.security-label {
+    color: #a78bfa;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 3px;
+}
+
+h1 {
+    font-size: 32px;
+    margin: 20px 0;
+}
+
+#status-message {
+    color: #bcb1d1;
+    line-height: 1.7;
+}
+
+.details {
+    margin-top: 24px;
+    padding: 20px;
+    background: #211735;
+    border: 1px solid #392b50;
+    border-radius: 15px;
+    text-align: left;
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 14px 0;
+    border-bottom: 1px solid #392b50;
+    font-size: 14px;
+}
+
+.detail-row strong {
+    overflow-wrap: anywhere;
+    text-align: right;
+}
+
+.detail-row:last-child {
+    border-bottom: none;
+}
+
+.detail-row span {
+    color: #bcb1d1;
+}
+
+.spinner {
+    width: 65px;
+    height: 65px;
+    margin: 0 auto 25px;
+    border: 5px solid #392b50;
+    border-top-color: #a78bfa;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.danger {
+    color: #fb7185;
+}
+
+.safe {
+    color: #5eead4;
+}
+
+.warning {
+    color: #fbbf24;
+}
+
+#reasons {
+    color: #c4b5fd;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+button {
+    width: 100%;
+    margin-top: 25px;
+    padding: 16px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(
+        135deg,
+        #7c3aed,
+        #4f46e5
+    );
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    opacity: 0.9;
+}
+
+footer {
+    margin-top: 25px;
+    color: #9ca3af;
+    font-size: 12px;
+}

@@ -1,0 +1,8 @@
+Metric,Value
+Original records,116600
+Cleaned records,115231
+Removed duplicates,1369
+Original missing values,14
+Remaining missing values,0
+Numerical input features,22
+Categorical input features,3

@@ -1,0 +1,62 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <title>Navigation Protection Test</title>
+
+    <style>
+        body {
+            background: #0c0918;
+            color: #ffffff;
+            font-family: Arial, sans-serif;
+            padding: 50px;
+        }
+
+        h1 {
+            color: #a78bfa;
+        }
+
+        a {
+            display: block;
+            background: #211735;
+            color: #c4b5fd;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 12px;
+            text-decoration: none;
+        }
+
+        a:hover {
+            background: #4c1d95;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Automatic Navigation Protection</h1>
+
+    <p>Controlled browser security testing</p>
+
+    <a href="http://127.0.0.1:8080/dynamic_test.html">
+        Test 1 - Same Tab Navigation
+    </a>
+
+    <a href="http://127.0.0.1:8080/dynamic_test.html"
+       target="_blank"
+       rel="noopener">
+        Test 2 - New Tab Navigation
+    </a>
+
+    <a href="http://127.0.0.1:8080/dynamic_test.html"
+       target="_blank"
+       rel="noopener">
+        Test 3 - Right Click and Open New Tab
+    </a>
+
+</body>
+
+</html>

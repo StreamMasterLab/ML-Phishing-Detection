@@ -1,0 +1,26 @@
+
+[
+    {
+        "id": 1,
+
+        "priority": 1,
+
+        "action": {
+            "type": "redirect",
+
+            "redirect": {
+                "extensionPath": "/threat_blocked.html"
+            }
+        },
+
+        "condition": {
+            "urlFilter": "|http://127.0.0.1:8080/dnr_test.html|",
+
+            "isUrlFilterCaseSensitive": true,
+
+            "resourceTypes": [
+                "main_frame"
+            ]
+        }
+    }
+]

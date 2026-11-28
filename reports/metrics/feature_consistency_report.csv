@@ -1,0 +1,23 @@
+Feature,Matching Percentage
+url_len,100.0
+dom_len,21.0
+is_ip,100.0
+tld_len,97.89999999999999
+subdom_cnt,97.89999999999999
+letter_cnt,100.0
+digit_cnt,100.0
+special_cnt,100.0
+eq_cnt,100.0
+qm_cnt,100.0
+amp_cnt,100.0
+dot_cnt,100.0
+dash_cnt,100.0
+under_cnt,100.0
+letter_ratio,100.0
+digit_ratio,100.0
+spec_ratio,100.0
+is_https,100.0
+slash_cnt,100.0
+entropy,100.0
+path_len,100.0
+query_len,100.0

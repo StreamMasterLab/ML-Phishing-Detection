@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Security Warning</title>
+
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+<body class="security-page">
+
+    <main class="security-card warning-card">
+
+        <div class="security-symbol">
+
+            &#9888;
+
+        </div>
+
+        <h1 id="warning-title">
+
+            Navigation Stopped
+
+        </h1>
+
+        <p id="warning-message">
+
+            Retrieving security information...
+
+        </p>
+
+        <div class="security-details">
+
+            <p>
+
+                Destination:
+
+                <strong id="destination">--</strong>
+
+            </p>
+
+            <p>
+
+                ML Class-1 Score:
+
+                <strong id="risk-score">--</strong>
+
+            </p>
+
+            <p>
+
+                Threat Intelligence:
+
+                <strong id="threat-match">--</strong>
+
+            </p>
+
+            <p>
+
+                Analysis Time:
+
+                <strong id="analysis-time">--</strong>
+
+            </p>
+
+        </div>
+
+        <h2>Why was navigation stopped?</h2>
+
+        <ul id="warning-reasons"></ul>
+
+        <button id="close-page">
+
+            Close This Tab
+
+        </button>
+
+        <p class="muted">
+
+            Research prototype. A model prediction
+            is not conclusive proof of phishing.
+
+        </p>
+
+    </main>
+
+    <script src="blocked.js"></script>
+
+</body>
+
+</html>
