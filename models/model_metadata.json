@@ -1,0 +1,93 @@
+{
+    "model_name": "Random Forest",
+    "feature_version": "1.0",
+    "feature_count": 22,
+    "feature_columns": [
+        "url_len",
+        "dom_len",
+        "is_ip",
+        "tld_len",
+        "subdom_cnt",
+        "letter_cnt",
+        "digit_cnt",
+        "special_cnt",
+        "eq_cnt",
+        "qm_cnt",
+        "amp_cnt",
+        "dot_cnt",
+        "dash_cnt",
+        "under_cnt",
+        "letter_ratio",
+        "digit_ratio",
+        "spec_ratio",
+        "is_https",
+        "slash_cnt",
+        "entropy",
+        "path_len",
+        "query_len"
+    ],
+    "classes": [
+        0,
+        1
+    ],
+    "label_mapping_verified": false,
+    "label_mapping": null,
+    "blocking_threshold": null,
+    "random_state": 42,
+    "selection_metric": "average_precision",
+    "sklearn_version": "1.6.1",
+    "tldextract_version": "5.1.2",
+    "validation_metrics": {
+        "Accuracy": 0.8988196512122502,
+        "Precision": 0.8902905198776758,
+        "Recall": 0.5903675538656528,
+        "F1 Score": 0.7099527511050144,
+        "ROC AUC": 0.9379966516320116,
+        "PR AUC (AP)": 0.8400410199457827
+    },
+    "candidate_threshold": 0.63,
+    "threshold_selection_method": "Maximum validation recall under FPR constraint",
+    "validation_fpr_target": 0.01,
+    "validation_fpr_constraint_met": true,
+    "test_metrics": {
+        "Accuracy": 0.9575431815436647,
+        "Precision": 0.8358388454600121,
+        "Recall": 0.7637362637362637,
+        "F1 Score": 0.7981625035888602,
+        "Specificity": 0.9814764554213598,
+        "False Positive Rate": 0.01852354457864025,
+        "False Negative Rate": 0.23626373626373626,
+        "ROC AUC": 0.979305421136063,
+        "Average Precision": 0.8958478812396324,
+        "True Negatives": 14465.0,
+        "False Positives": 273.0,
+        "False Negatives": 430.0,
+        "True Positives": 1390.0
+    },
+    "pipeline_latency_ms": {
+        "Mean Latency (ms)": 56.89718040006119,
+        "Median Latency (ms)": 42.59204999107169,
+        "P95 Latency (ms)": 141.33754999711502,
+        "Maximum Latency (ms)": 468.28490000916645
+    },
+    "automatic_blocking_enabled": false,
+    "explainability": {
+        "method": "SHAP TreeExplainer",
+        "shap_version": "0.54.1",
+        "global_sample_size": 500,
+        "positive_class": 1,
+        "top_features": [
+            "is_https",
+            "digit_ratio",
+            "subdom_cnt",
+            "digit_cnt",
+            "entropy"
+        ],
+        "latency_ms": {
+            "Mean Latency (ms)": 504.3028733334116,
+            "Median Latency (ms)": 447.94725000247126,
+            "P95 Latency (ms)": 889.1619500056541,
+            "Maximum Latency (ms)": 1240.7137999980478
+        }
+    }
+}

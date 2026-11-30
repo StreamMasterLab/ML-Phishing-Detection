@@ -6,5 +6,8 @@ __pycache__/
 data/raw/
 data/processed/
 data/external/
-models/
 logs/
+
+models/*
+!models/best_model.joblib
+!models/model_metadata.json
