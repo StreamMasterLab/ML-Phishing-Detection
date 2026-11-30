@@ -1,22 +1,12 @@
-
 # Machine Learning for Early Detection of Phishing Websites
 
 ## 1. Project Overview
 
-Machine Learning for Early Detection of Phishing Websites is an MCA
-research and development project designed to identify suspicious
-and potentially malicious URLs using Machine Learning, Explainable
-Artificial Intelligence (XAI), Threat Intelligence, and automated
-browser protection.
+Machine Learning for Early Detection of Phishing Websites is an MCA research and development project designed to identify suspicious and potentially malicious URLs using Machine Learning, Explainable Artificial Intelligence (XAI), Threat Intelligence, and automated browser protection.
 
-The system analyzes URLs using a trained Random Forest model and
-an updated threat intelligence database. It integrates with Google
-Chrome through a browser extension to analyze supported navigation
-requests before the destination website loads.
+The system analyzes URLs using a trained Random Forest model and an updated threat intelligence database. It integrates with Google Chrome through a browser extension to analyze supported navigation requests before the destination website loads.
 
-When a suspicious URL is detected, the system withholds supported
-navigation and displays a security warning with an explanation
-of the detected risk factors.
+When a suspicious URL is detected, the system withholds supported navigation and displays a security warning with an explanation of the detected risk factors.
 
 The application is developed as a functional research prototype.
 
@@ -46,6 +36,7 @@ The application is developed as a functional research prototype.
 - Random Forest-based risk prediction.
 - Configurable model decision threshold.
 - Detection of suspicious lexical URL patterns.
+- Pre-trained model availability.
 
 ### Explainable Artificial Intelligence
 
@@ -89,10 +80,11 @@ The application is developed as a functional research prototype.
 
 | Technology | Purpose |
 |------------|---------|
-| Python | Core application development |
+| Python 3.13.5 | Core application development |
 | Pandas | Dataset processing |
 | NumPy | Numerical computation |
 | Scikit-learn | Machine learning implementation |
+| SciPy | Scientific computation |
 | Matplotlib | Data visualization |
 | Seaborn | Exploratory data analysis |
 | SHAP | Explainable AI |
@@ -113,6 +105,7 @@ The application is developed as a functional research prototype.
 | Jupyter Notebook | ML experimentation |
 | VS Code | Development environment |
 | Git | Version control |
+| GitHub | Source code hosting |
 
 ---
 
@@ -137,9 +130,7 @@ flowchart TD
     L --> M
 ```
 
-Known phishing URLs installed as browser DNR rules can also
-be intercepted directly by Chrome without waiting for an
-individual machine learning prediction.
+Known phishing URLs installed as browser DNR rules can also be intercepted directly by Chrome without waiting for an individual machine learning prediction.
 
 ---
 
@@ -157,26 +148,24 @@ individual machine learning prediction.
 | Assumed label 0 | Legitimate URL |
 | Assumed label 1 | Phishing URL |
 
-The dataset is processed through data cleaning, exploratory
-data analysis, feature engineering, and domain-aware splitting.
+The dataset is processed through data cleaning, exploratory data analysis, feature engineering, and domain-aware splitting.
 
-The original dataset does not provide collection timestamps
-in its inspected columns. The assumed label definitions require
-independent verification.
+The original dataset does not provide collection timestamps in its inspected columns. The assumed label definitions require independent verification.
+
+The training dataset is not required for normal application installation or startup because the repository includes the pre-trained model.
 
 ---
 
 ## 7. URL Features
 
-The machine learning model uses the following 22 numerical
-URL features:
+The machine learning model uses the following 22 numerical URL features:
 
 | No. | Feature | Description |
 |-----|---------|-------------|
 | 1 | url_len | Total URL length |
 | 2 | dom_len | Domain or hostname length |
 | 3 | is_ip | IP address indicator |
-| 4 | tld_len | Top-level domain length |
+| 4 | tld_len | Public suffix length |
 | 5 | subdom_cnt | Number of subdomains |
 | 6 | letter_cnt | Number of alphabetic characters |
 | 7 | digit_cnt | Number of numerical characters |
@@ -196,37 +185,48 @@ URL features:
 | 21 | path_len | URL path length |
 | 22 | query_len | URL query length |
 
-Individual URL features are not definitive evidence of phishing.
-The model evaluates their combined patterns.
+Individual URL features are not definitive evidence of phishing. The model evaluates their combined patterns.
 
 ---
 
 ## 8. Machine Learning Algorithms
 
-The following classification algorithms were implemented
-and evaluated:
+The following classification algorithms were implemented and evaluated:
 
 ### Logistic Regression
 
-Used as a baseline classification model to evaluate linear
-relationships between URL features and class labels.
+Used as a baseline classification model to evaluate linear relationships between URL features and class labels.
 
 ### Decision Tree
 
-Used to identify nonlinear relationships and feature-based
-classification rules.
+Used to identify nonlinear relationships and feature-based classification rules.
 
 ### Random Forest
 
-Used as an ensemble classification model to improve predictive
-performance and reduce the limitations of individual decision trees.
+Used as an ensemble classification model to improve predictive performance and reduce the limitations of individual decision trees.
 
 ### Selected Model
 
 Random Forest was selected as the final prediction model.
 
-The trained model is serialized using Joblib and loaded
-by the backend during application startup.
+The trained model is serialized using Joblib and loaded by the backend during application startup.
+
+### Pre-trained Model Availability
+
+The repository includes the following required model artifacts:
+
+| File | Purpose |
+|------|---------|
+| `models/best_model.joblib` | Pre-trained Random Forest model |
+| `models/model_metadata.json` | Model configuration, feature information, dependency versions, thresholds, and evaluation metrics |
+
+The trained model is approximately 43.64 MB.
+
+**Users do not need to download the training dataset, execute Jupyter notebooks, or retrain the machine learning model to run the application.**
+
+Jupyter notebooks are provided for academic research, experimentation, model evaluation, and optional future retraining.
+
+Only load serialized model files from trusted sources.
 
 ---
 
@@ -263,19 +263,15 @@ The following results were recorded on the held-out test dataset.
 | 95th Percentile | 141.338 ms |
 | Maximum | 468.285 ms |
 
-These results represent the recorded offline evaluation.
-They do not guarantee equivalent performance on current
-real-world phishing websites.
+These results represent the recorded offline evaluation. They do not guarantee equivalent performance on current real-world phishing websites.
 
-The candidate threshold is experimental and has not been
-approved as a production automatic-blocking threshold.
+The candidate threshold is experimental and has not been approved as a production automatic-blocking threshold.
 
 ---
 
 ## 10. Hybrid Security Decision Engine
 
-The hybrid decision engine combines machine learning predictions
-with threat intelligence matching.
+The hybrid decision engine combines machine learning predictions with threat intelligence matching.
 
 | Decision | Description |
 |----------|-------------|
@@ -284,11 +280,9 @@ with threat intelligence matching.
 | BLOCK_CANDIDATE | Fresh known-threat match |
 | UNABLE_TO_VERIFY | Security analysis could not be completed |
 
-For supported browser navigation, the experimental extension
-withholds non-ALLOW decisions.
+For supported browser navigation, the experimental extension withholds non-ALLOW decisions.
 
-Fresh known-threat URLs can also be installed as direct
-browser-level DNR redirect rules.
+Fresh known-threat URLs can also be installed as direct browser-level DNR redirect rules.
 
 An ALLOW decision does not guarantee that a website is safe.
 
@@ -297,7 +291,7 @@ An ALLOW decision does not guarantee that a website is safe.
 ## 11. Project Directory Structure
 
 ```text
-Phishing_Detection/
+ML-Phishing-Detection/
 │
 ├── data/
 │   ├── raw/
@@ -329,7 +323,8 @@ Phishing_Detection/
 │   └── warmup.py
 │
 ├── models/
-│   └── best_model.joblib
+│   ├── best_model.joblib
+│   └── model_metadata.json
 │
 ├── backend/
 │   ├── __init__.py
@@ -392,99 +387,162 @@ Phishing_Detection/
 ```
 
 The directory tree summarizes the principal project files.
-Additional generated model artifacts, reports, and test files
-may also be present.
+
+Local datasets, generated threat databases, logs, virtual environments, and additional model artifacts may not be included in a fresh GitHub clone.
+
+The required pre-trained model and associated metadata are included in the repository.
 
 ---
 
 ## 12. System Requirements
 
-- Windows 10 or Windows 11
-- Python environment compatible with the saved model
-- Anaconda Python environment
-- Google Chrome with Manifest V3 support
-- Visual Studio Code
-- Internet connection for threat feed updates
-- Available local port 8000
-- Trained model and associated metadata files
+- Windows 10 or Windows 11.
+- Python 3.13.5 (tested and recommended).
+- Git.
+- Google Chrome with Manifest V3 support.
+- Visual Studio Code or another code editor (optional).
+- Internet connection for dependency installation and threat feed updates.
+- Available local port 8000.
 
-The current development environment uses Anaconda Python 3.13.5.
+Anaconda is not mandatory. A compatible standard Python installation can be used.
 
-Scikit-learn and TLDExtract versions must match the versions
-recorded in the saved model metadata.
+The application has been successfully tested on Windows using Python 3.13.5 and an independent virtual environment.
+
+All direct dependency versions are pinned in `requirements.txt`.
+
+### Important Dependency Versions
+
+| Library | Version |
+|---------|---------|
+| Scikit-learn | 1.6.1 |
+| TLDExtract | 5.1.2 |
+| SHAP | 0.54.1 |
+| NumPy | 2.1.3 |
+| Pandas | 2.2.3 |
+| Joblib | 1.4.2 |
+| SciPy | 1.15.3 |
+
+Other Python versions and operating systems have not been independently verified.
 
 ---
 
 ## 13. Installation and Initial Setup
 
-### Step 1: Open the Project
+The following instructions allow a new user to install the application directly from GitHub without training the machine learning model.
 
-Open the project folder in Visual Studio Code.
+### Step 1: Clone the Repository
 
-```powershell
-cd "D:\AI_ML_Project\Phishing_Detection"
-```
-
-### Step 2: Configure Python
-
-For the current development machine:
+Open PowerShell and execute:
 
 ```powershell
-$Python = "C:\Users\ANUBHAB GHOSH\anaconda3\python.exe"
+git clone https://github.com/StreamMasterLab/ML-Phishing-Detection.git
 ```
 
-Verify the Python installation:
+Enter the downloaded project directory:
 
 ```powershell
-& $Python --version
+cd ML-Phishing-Detection
 ```
 
-For another computer, replace this path with the appropriate
-Python executable.
-
-### Step 3: Install Dependencies
-
-For a new compatible Python environment:
+### Step 2: Verify Python
 
 ```powershell
-& $Python -m pip install -r requirements.txt
+python --version
 ```
 
-Ensure that model-dependent library versions match the saved
-model metadata.
+Recommended version:
 
-Skip this step if all required dependencies are already installed
-and the application is working.
+```text
+Python 3.13.5
+```
 
+### Step 3: Create a Virtual Environment
 
-### Step 4: Verify or Generate Model Files
+```powershell
+python -m venv .venv
+```
 
-The application requires a trained machine learning model
-and its associated metadata inside the `models/` directory.
+Activate the virtual environment:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+If PowerShell prevents script execution, execute:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
+```
+
+Then activate the virtual environment again.
+
+### Step 4: Install Dependencies
+
+```powershell
+python -m pip install -r requirements.txt
+```
+
+All direct dependency versions are pinned to the versions used in the tested development environment.
+
+Verify the installed dependencies:
+
+```powershell
+python -m pip check
+```
+
+Expected output:
+
+```text
+No broken requirements found.
+```
+
+### Step 5: Verify Pre-trained Model Files
+
+```powershell
+Get-ChildItem models -File
+```
+
+The following files should be available:
+
+```text
+best_model.joblib
+model_metadata.json
+```
+
+Both files are already included in the GitHub repository.
+
+### Step 6: Model Training Requirements
 
 #### Option A: Use the Pre-trained Model (Recommended)
 
-If compatible trained model files are included in the
-repository, users can directly start the application.
+The application can be started directly using the included model files.
 
-Running Jupyter notebooks or retraining the model is
-not required.
+The following operations are not required:
 
-#### Option B: Train the Model from Scratch
+- Downloading the training dataset.
+- Executing Jupyter notebooks.
+- Dataset preprocessing.
+- Feature engineering for training.
+- Machine learning model training.
+- Generating model metadata again.
 
-If the trained model files are unavailable, ensure that
-`Dataset.csv` is available inside `data/raw/`.
+Proceed directly to Section 14.
 
-Open the `notebooks/` directory and execute the notebooks
-in numerical order from 01 to 07 to reproduce the complete
-machine learning development workflow.
+#### Option B: Optional Model Retraining
 
-Ensure that all required model artifacts and metadata
-are generated successfully before starting the backend.
+This option is intended only for researchers who want to reproduce or modify the machine learning training process.
 
-Use the same Python environment for notebook execution
-and backend development to avoid compatibility issues.
+Obtain the appropriate dataset and place it inside:
 
+```text
+data/raw/Dataset.csv
+```
+
+Open the `notebooks/` directory and execute the notebooks in numerical order from 01 to 07 to reproduce the complete machine learning research workflow.
+
+Ensure that all required model artifacts and metadata are generated successfully before starting the backend.
+
+Use the same compatible Python environment for notebook execution and backend development.
 
 ---
 
@@ -494,26 +552,21 @@ Follow these steps whenever the application needs to be started.
 
 ### Step 1: Open PowerShell
 
-Open the VS Code terminal inside the project directory.
+Open the terminal inside the cloned project directory.
+
+Activate the virtual environment:
 
 ```powershell
-cd "D:\AI_ML_Project\Phishing_Detection"
-```
-
-Configure the Python executable:
-
-```powershell
-$Python = "C:\Users\ANUBHAB GHOSH\anaconda3\python.exe"
+.\.venv\Scripts\Activate.ps1
 ```
 
 ### Step 2: Update Threat Intelligence
 
 ```powershell
-& $Python -m scripts.update_threat_feeds --openphish
+python -m scripts.update_threat_feeds --openphish
 ```
 
-This command retrieves the available OpenPhish feed and updates
-the local SQLite threat intelligence database.
+This command retrieves the available OpenPhish feed and updates the local SQLite threat intelligence database.
 
 Threat intelligence should be refreshed regularly.
 
@@ -522,8 +575,10 @@ The configured threat feed freshness period is 24 hours.
 ### Step 3: Start FastAPI Backend
 
 ```powershell
-& $Python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 ```
+
+During startup, the backend loads the pre-trained Random Forest model, initializes the hybrid detection engine, and performs model and SHAP warmup.
 
 Expected startup output:
 
@@ -553,13 +608,13 @@ http://127.0.0.1:8000/docs
 ### Step 5: Install or Enable Chrome Extension
 
 1. Open Google Chrome.
-2. Navigate to chrome://extensions/.
+2. Navigate to `chrome://extensions/`.
 3. Enable Developer mode.
 4. Click Load unpacked if the extension is not installed.
-5. Select the extension directory:
+5. Select the `extension` directory inside the cloned project.
 
 ```text
-D:\AI_ML_Project\Phishing_Detection\extension
+ML-Phishing-Detection/extension/
 ```
 
 6. Enable AI Phishing Detection.
@@ -570,40 +625,38 @@ D:\AI_ML_Project\Phishing_Detection\extension
 
 1. Open the extension popup.
 2. Verify that the backend is connected.
-3. Click Refresh Threat Protection.
+3. Click the threat protection refresh button.
 4. Verify the threat protection status and installed rule count.
 
-The application is now ready for supported URL analysis
-and experimental browser protection.
+The application is now ready for supported URL analysis and experimental browser protection.
 
 ---
 
 ## 15. Daily Startup Commands
 
-For an already configured development environment, only the
-following terminal commands are normally required:
+After completing the initial installation, users do not need to reinstall the dependencies.
+
+Open PowerShell inside the project directory and execute:
 
 ```powershell
-cd "D:\AI_ML_Project\Phishing_Detection"
+.\.venv\Scripts\Activate.ps1
 
-$Python = "C:\Users\ANUBHAB GHOSH\anaconda3\python.exe"
+python -m scripts.update_threat_feeds --openphish
 
-& $Python -m scripts.update_threat_feeds --openphish
-
-& $Python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 ```
 
-After starting the backend, enable the Chrome extension
-and refresh threat protection.
+After starting the backend, enable the Chrome extension and refresh threat protection.
 
 The following operations are not required during normal startup:
 
-- Dataset preprocessing
-- Feature engineering
-- Jupyter Notebook execution
-- Machine learning model training
-- Reinstallation of existing dependencies
-- Starting the local browser testing server
+- Dataset downloading.
+- Dataset preprocessing.
+- Feature engineering for model training.
+- Jupyter Notebook execution.
+- Machine learning model training.
+- Reinstallation of existing dependencies.
+- Starting the local browser testing server.
 
 ---
 
@@ -650,15 +703,15 @@ Invoke-RestMethod `
 
 The API returns information including:
 
-- Security decision
-- Machine learning score
-- Candidate decision threshold
-- Selected model
-- Threat intelligence match
-- Threat intelligence sources
-- Security explanations
-- Detection latency
-- Total processing latency
+- Security decision.
+- Machine learning score.
+- Candidate decision threshold.
+- Selected model.
+- Threat intelligence match.
+- Threat intelligence sources.
+- Security explanations.
+- Detection latency.
+- Total processing latency.
 
 ---
 
@@ -694,14 +747,13 @@ Previously observed result:
 
 SHAP explanations identified influential features including:
 
-- Digit proportion
-- Number of digits
-- HTTPS usage as a model feature
+- Digit proportion.
+- Number of digits.
+- HTTPS usage as a model feature.
 
 HTTPS usage alone does not indicate that a website is malicious.
 
-The example uses a reserved synthetic domain and is not
-a real phishing website.
+The example uses a reserved synthetic domain and is not a real phishing website.
 
 ### Test 3: Manual URL Analysis
 
@@ -716,8 +768,7 @@ Do not visit real phishing websites to demonstrate the application.
 
 ## 18. Browser Protection Coverage
 
-The current navigation gate contains configured DNR rules
-for the following public hostnames:
+The current navigation gate contains configured DNR rules for the following public hostnames:
 
 - www.google.com
 - www.python.org
@@ -734,12 +785,9 @@ Additional rules cover:
 - The configured local safe testing page.
 - Fresh known phishing URLs installed from threat intelligence.
 
-The content script provides a fallback mechanism for supported
-ordinary hyperlink clicks outside the configured navigation
-gate scope.
+The content script provides a fallback mechanism for supported ordinary hyperlink clicks outside the configured navigation gate scope.
 
-The public hostname list defines interception coverage,
-not a list of websites that are automatically trusted.
+The public hostname list defines interception coverage, not a list of websites that are automatically trusted.
 
 Universal browser navigation interception is not implemented.
 
@@ -747,15 +795,14 @@ Universal browser navigation interception is not implemented.
 
 ## 19. Optional Local Browser Testing
 
-The local testing server is only required when testing
-the HTML pages inside tests/browser.
+The local testing server is only required when testing the HTML pages inside `tests/browser`.
 
-Open a separate PowerShell terminal:
+Open a separate PowerShell terminal inside the project directory:
 
 ```powershell
-$Python = "C:\Users\ANUBHAB GHOSH\anaconda3\python.exe"
+.\.venv\Scripts\Activate.ps1
 
-& $Python -m http.server 8080 --bind 127.0.0.1 --directory tests/browser
+python -m http.server 8080 --bind 127.0.0.1 --directory tests/browser
 ```
 
 Example local test page:
@@ -770,43 +817,75 @@ This server is not required for normal application startup.
 
 ## 20. Application Testing
 
+Activate the virtual environment before running the following commands.
+
 Run the available automated tests:
 
 ```powershell
-& $Python -m pytest tests/ -v
+python -m pytest tests/ -v
 ```
 
 Individual API tests:
 
 ```powershell
-& $Python -m pytest tests/test_api.py -v
+python -m pytest tests/test_api.py -v
 ```
 
 Threat intelligence tests:
 
 ```powershell
-& $Python -m pytest tests/test_threat_intelligence.py -v
+python -m pytest tests/test_threat_intelligence.py -v
 ```
+
+Some research-oriented tests may require additional local data or generated artifacts.
 
 ### Performance Benchmark
 
 Start the backend before executing:
 
 ```powershell
-& $Python -m scripts.benchmark_performance
+python -m scripts.benchmark_performance
 ```
 
 Analyze recorded benchmark results:
 
 ```powershell
-& $Python -m scripts.analyze_performance
+python -m scripts.analyze_performance
 ```
 
-Selected API, threat intelligence, and browser tests were
-successfully performed during development.
+Selected API, threat intelligence, and browser tests were successfully performed during development.
 
-The final expanded browser integration test suite was skipped.
-Therefore, complete end-to-end validation is not claimed.
+### Independent Installation Verification
+
+The application was independently installed and tested using a fresh GitHub repository clone on Windows with Python 3.13.5.
+
+The verification included:
+
+| Verification Component | Status |
+|------------------------|--------|
+| Fresh GitHub repository clone | Successful |
+| Pre-trained model download | Successful |
+| Model metadata availability | Successful |
+| Independent virtual environment creation | Successful |
+| Dependency installation | Successful |
+| Random Forest model loading | Successful |
+| FastAPI backend startup | Successful |
+| SHAP warmup | Successful |
+| Backend health verification | Successful |
+| Threat intelligence synchronization | Reported working |
+| Chrome extension integration | Reported working |
+| Supported browser navigation protection | Reported working |
+
+The application was tested without:
+
+- Downloading the training dataset.
+- Executing Jupyter notebooks.
+- Retraining the machine learning model.
+- Copying files from the original development project.
+
+This confirms that direct installation using the pre-trained model works in the tested Windows environment.
+
+The final expanded browser integration test suite was skipped. Therefore, complete end-to-end validation is not claimed.
 
 ---
 
@@ -816,11 +895,13 @@ Therefore, complete end-to-end validation is not claimed.
 2. Open the FastAPI terminal.
 3. Press Ctrl + C to stop the backend.
 4. Stop the local testing server if it is running.
-5. Save all project files.
+5. Deactivate the virtual environment if required.
 
-Disabling the experimental extension prevents its navigation
-gate from interfering with supported browsing when the
-backend is unavailable.
+```powershell
+deactivate
+```
+
+Disabling the experimental extension prevents its navigation gate from interfering with supported browsing when the backend is unavailable.
 
 ---
 
@@ -830,22 +911,48 @@ backend is unavailable.
 
 - Verify that FastAPI is running.
 - Check port 8000.
-- Open the /health endpoint.
+- Open the `/health` endpoint.
 - Reload the Chrome extension.
 
 ### Model Loading Error
 
-- Verify that the saved model files exist.
+- Verify that both saved model files exist.
 - Use the correct Python environment.
 - Verify Scikit-learn and TLDExtract version compatibility.
+- Ensure that the pinned dependencies are installed.
 - Do not retrain the model unnecessarily.
+
+Required model files:
+
+```text
+models/best_model.joblib
+models/model_metadata.json
+```
+
+### Dependency Installation Error
+
+Verify the Python version:
+
+```powershell
+python --version
+```
+
+Use the recommended Python 3.13.5 environment.
+
+Verify the installed dependencies:
+
+```powershell
+python -m pip check
+```
+
+Avoid upgrading model-dependent libraries without checking compatibility.
 
 ### Threat Protection Inactive
 
 Update the threat intelligence database:
 
 ```powershell
-& $Python -m scripts.update_threat_feeds --openphish
+python -m scripts.update_threat_feeds --openphish
 ```
 
 Open the extension popup and refresh threat protection.
@@ -857,6 +964,7 @@ Open the extension popup and refresh threat protection.
 - Reload the extension.
 - Refresh previously opened website tabs.
 - Verify backend connectivity.
+- Ensure that multiple copies of the extension are not active simultaneously.
 
 ### Website Remains on the Security Gate
 
@@ -867,18 +975,25 @@ Open the extension popup and refresh threat protection.
 
 ### Python Command Not Working
 
-Configure the correct Python executable in the current terminal:
+Ensure Python is installed and available in the system PATH.
+
+From the cloned project directory, activate the virtual environment:
 
 ```powershell
-$Python = "C:\Users\ANUBHAB GHOSH\anaconda3\python.exe"
+.\.venv\Scripts\Activate.ps1
+```
+
+Verify the Python version:
+
+```powershell
+python --version
 ```
 
 ---
 
 ## 23. Research Contribution
 
-The project investigates a hybrid phishing detection approach
-combining:
+The project investigates a hybrid phishing detection approach combining:
 
 1. Machine learning-based lexical URL analysis.
 2. Domain-aware dataset splitting.
@@ -888,42 +1003,34 @@ combining:
 6. Automated browser navigation interception.
 7. Pre-navigation security decision-making.
 8. Detection and processing latency evaluation.
+9. Reproducible application installation.
 
-The research focuses on integrating predictive detection,
-known-threat matching, explainability, and browser-level
-security controls into a single experimental system.
+The research focuses on integrating predictive detection, known-threat matching, explainability, and browser-level security controls into a single experimental system.
 
 These integrations represent the implemented research approach.
-A claim of original scientific novelty requires literature
-comparison and further experimental validation.
+
+A claim of original scientific novelty requires literature comparison and further experimental validation.
 
 ---
 
 ## 24. Current Limitations
 
-- The machine learning model depends primarily on lexical
-  URL features.
-- Website content, visual similarity, and page behavior are
-  not analyzed.
+- The machine learning model depends primarily on lexical URL features.
+- Website content, visual similarity, and page behavior are not analyzed.
 - Dataset collection dates are unavailable in the inspected data.
 - Original dataset label definitions require verification.
 - The model can produce false positives and false negatives.
-- Detection of new real-world phishing campaigns has not
-  been independently validated.
-- Automatic navigation interception does not cover every
-  website or browser navigation method.
-- Redirect chains and concurrent navigation require
-  additional validation.
+- Detection of new real-world phishing campaigns has not been independently validated.
+- Automatic navigation interception does not cover every website or browser navigation method.
+- Redirect chains and concurrent navigation require additional validation.
 - Temporary navigation authorization is experimental.
-- Threat intelligence effectiveness depends on feed availability
-  and freshness.
+- Threat intelligence effectiveness depends on feed availability and freshness.
 - The FastAPI backend must be available for ML-based analysis.
 - The extension requires broad HTTP and HTTPS host permissions.
-- The local backend does not implement production-grade
-  authentication.
-- Full URLs submitted for analysis may contain sensitive
-  query parameters.
+- The local backend does not implement production-grade authentication.
+- Full URLs submitted for analysis may contain sensitive query parameters.
 - Final expanded browser integration testing was skipped.
+- Cross-platform compatibility has not been independently verified.
 - The application is not a production-ready security product.
 
 ---
@@ -945,8 +1052,7 @@ Potential future research directions include:
 - Cross-browser extension support.
 - Comprehensive real-world performance evaluation.
 
-These items are documented as future scope and are not
-part of the current completed implementation.
+These items are documented as future scope and are not part of the current completed implementation.
 
 ---
 
@@ -965,7 +1071,11 @@ part of the current completed implementation.
 | FastAPI Backend | Implemented |
 | Chrome Extension | Implemented |
 | Advanced Browser Protection | Implemented within limited scope |
-| Final Integration Testing | Skipped |
+| Pre-trained Model Availability | Completed |
+| Dependency Version Configuration | Completed |
+| GitHub Repository Setup | Completed |
+| Independent Installation | Successfully tested on Windows |
+| Final Expanded Integration Testing | Skipped |
 | Final Research Validation | Pending |
 | Research Paper | Pending |
 
@@ -977,68 +1087,66 @@ Final implementation checkpoint:
 
 G.4.4 - Part F.5: Content Script Synchronization
 
-Further application development has been discontinued
-at the current functional prototype stage.
+Further application development has been discontinued at the current functional prototype stage.
+
+The application is available for direct installation using the included pre-trained model.
 
 ---
 
 ## 27. References
 
-- Scikit-learn Documentation:
+### Repository
+
+https://github.com/StreamMasterLab/ML-Phishing-Detection
+
+### Technical Documentation
+
+- Scikit-learn Documentation:  
   https://scikit-learn.org/
 
-- SHAP Documentation:
+- SHAP Documentation:  
   https://shap.readthedocs.io/
 
-- FastAPI Documentation:
+- FastAPI Documentation:  
   https://fastapi.tiangolo.com/
 
-- Chrome Extension Documentation:
+- Chrome Extension Documentation:  
   https://developer.chrome.com/docs/extensions/
 
-- Chrome Declarative Net Request API:
+- Chrome Declarative Net Request API:  
   https://developer.chrome.com/docs/extensions/reference/api/declarativeNetRequest
 
-- OpenPhish:
+- OpenPhish:  
   https://openphish.com/
 
-- SQLite:
+- SQLite:  
   https://www.sqlite.org/
 
-- Python:
+- Python:  
   https://www.python.org/
 
 ---
 
 ## 28. Disclaimer
 
-This project is developed for academic research and educational
-purposes.
+This project is developed for academic research and educational purposes.
 
-The application demonstrates an experimental approach to
-phishing URL detection and browser navigation protection.
+The application demonstrates an experimental approach to phishing URL detection and browser navigation protection.
 
-It does not guarantee complete protection against phishing,
-malware, or other cybersecurity threats.
+It does not guarantee complete protection against phishing, malware, or other cybersecurity threats.
 
-Users should not rely on this application as their only
-security mechanism.
+Users should not rely on this application as their only security mechanism.
 
 ---
 
 ## 29. Conclusion
 
-Machine Learning for Early Detection of Phishing Websites
-demonstrates the integration of machine learning, explainable
-AI, threat intelligence, and automated browser security.
+Machine Learning for Early Detection of Phishing Websites demonstrates the integration of machine learning, explainable AI, threat intelligence, and automated browser security.
 
-The selected Random Forest model achieved 95.75% accuracy
-on the recorded held-out test dataset.
+The selected Random Forest model achieved 95.75% accuracy on the recorded held-out test dataset.
 
-The application successfully demonstrated suspicious URL
-recognition, security explanations, and navigation withholding
-in selected controlled browser tests.
+The application successfully demonstrated suspicious URL recognition, security explanations, and navigation withholding in selected controlled browser tests.
 
-The completed implementation serves as a functional MCA
-research prototype with documented limitations and opportunities
-for future research.
+Independent installation testing confirmed that the application can be installed and started using the included pre-trained model without downloading the training dataset, executing Jupyter notebooks, or retraining the model.
+
+The completed implementation serves as a functional MCA research prototype with documented limitations and opportunities for future research.
