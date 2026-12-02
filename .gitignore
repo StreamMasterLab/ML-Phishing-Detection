@@ -11,3 +11,5 @@ logs/
 models/*
 !models/best_model.joblib
 !models/model_metadata.json
+
+reports/metrics/threat_feed_summary.json
