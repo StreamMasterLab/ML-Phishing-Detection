@@ -124,7 +124,7 @@ flowchart TD
     G --> I
     I --> J{Security Decision}
     J -->|ALLOW| K[Authorized Navigation]
-    J -->|WARN| L[SHAP Explanation]
+    J -->|WARN| L[SHAP Explanation When Available]
     J -->|BLOCK_CANDIDATE| M[Security Warning]
     J -->|UNABLE_TO_VERIFY| N[Navigation Withheld]
     L --> M
@@ -377,9 +377,12 @@ ML-Phishing-Detection/
 ├── reports/
 │   ├── figures/
 │   ├── metrics/
+│   │   └── threat_feed_summary.json
 │   └── research_paper/
 │
 ├── logs/
+│   └── threat_updates.log
+│
 ├── .env.example
 ├── .gitignore
 ├── requirements.txt
@@ -391,6 +394,23 @@ The directory tree summarizes the principal project files.
 Local datasets, generated threat databases, logs, virtual environments, and additional model artifacts may not be included in a fresh GitHub clone.
 
 The required pre-trained model and associated metadata are included in the repository.
+
+### Application Logging
+
+The `logs/` directory stores threat intelligence update history, including:
+
+- Threat feed download timestamps.
+- HTTP response status codes.
+- Downloaded URL counts.
+- Successful database updates.
+- Failed update attempts.
+- Error messages and debugging information.
+
+The `threat_updates.log` file provides historical information for application monitoring, troubleshooting, and research documentation.
+
+Generated log files are excluded from GitHub through `.gitignore`.
+
+The `reports/metrics/threat_feed_summary.json` file is updated when the threat intelligence update script is executed.
 
 ---
 
@@ -404,7 +424,7 @@ The required pre-trained model and associated metadata are included in the repos
 - Internet connection for dependency installation and threat feed updates.
 - Available local port 8000.
 
-Anaconda is not mandatory. A compatible standard Python installation can be used.
+Anaconda is not mandatory. A compatible standard Python installation can be used, although the verified Python interpreter was obtained from an Anaconda installation.
 
 The application has been successfully tested on Windows using Python 3.13.5 and an independent virtual environment.
 
@@ -455,6 +475,10 @@ Recommended version:
 ```text
 Python 3.13.5
 ```
+
+Ensure that the Python command points to the compatible Python installation before creating the virtual environment.
+
+If another Python version is displayed, configure the correct Python executable before proceeding.
 
 ### Step 3: Create a Virtual Environment
 
@@ -554,11 +578,36 @@ Follow these steps whenever the application needs to be started.
 
 Open the terminal inside the cloned project directory.
 
+Ensure that the initial installation described in Section 13 has been completed.
+
 Activate the virtual environment:
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
 ```
+
+Ensure that the virtual environment was created using Python 3.13.5 and contains the pinned dependencies specified in `requirements.txt`.
+
+Verify the environment if necessary:
+
+```powershell
+python --version
+```
+
+```powershell
+python -c "import sklearn; print(sklearn.__version__)"
+```
+
+Expected versions:
+
+| Component | Expected Version |
+|-----------|------------------|
+| Python | 3.13.5 |
+| Scikit-learn | 1.6.1 |
+
+If an incompatible version is installed, configure a compatible virtual environment before starting the application.
+
+Refer to Section 22 for environment compatibility troubleshooting.
 
 ### Step 2: Update Threat Intelligence
 
@@ -571,6 +620,14 @@ This command retrieves the available OpenPhish feed and updates the local SQLite
 Threat intelligence should be refreshed regularly.
 
 The configured threat feed freshness period is 24 hours.
+
+Threat intelligence update history is recorded in:
+
+```text
+logs/threat_updates.log
+```
+
+Verify that the feed update completes successfully before relying on fresh threat intelligence protection.
 
 ### Step 3: Start FastAPI Backend
 
@@ -929,6 +986,104 @@ models/best_model.joblib
 models/model_metadata.json
 ```
 
+### Scikit-learn Version Mismatch
+
+The pre-trained model requires Scikit-learn 1.6.1.
+
+An incompatible Scikit-learn version can prevent the backend from starting.
+
+Verify the installed version:
+
+```powershell
+python -c "import sklearn; print(sklearn.__version__)"
+```
+
+Expected output:
+
+```text
+1.6.1
+```
+
+If an incompatible version is installed, recreate the virtual environment using Python 3.13.5 and install the pinned dependencies from `requirements.txt`.
+
+### Recreating an Incompatible Virtual Environment
+
+This procedure is only required when an existing virtual environment is incompatible or damaged.
+
+Stop the backend and deactivate the existing virtual environment:
+
+```powershell
+deactivate
+```
+
+Ensure that the terminal is inside the project directory.
+
+Rename the incompatible virtual environment to preserve it temporarily:
+
+```powershell
+Rename-Item .\.venv .venv_backup
+```
+
+Ensure that `.venv_backup` does not already exist before executing this command.
+
+Verify that the Python executable points to Python 3.13.5:
+
+```powershell
+python --version
+```
+
+If a different version is displayed, select the correct Python installation before continuing.
+
+Create a new virtual environment:
+
+```powershell
+python -m venv .venv
+```
+
+Activate the new environment:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+Install the required dependencies:
+
+```powershell
+python -m pip install -r requirements.txt
+```
+
+Verify the environment:
+
+```powershell
+python --version
+python -c "import sklearn; print(sklearn.__version__)"
+python -m pip check
+```
+
+Expected results:
+
+| Component | Expected Result |
+|-----------|-----------------|
+| Python | 3.13.5 |
+| Scikit-learn | 1.6.1 |
+| Dependency validation | No broken requirements found |
+
+Start the backend and verify its health endpoint before removing the backup environment.
+
+After confirming that the application works correctly, the backup environment can be deleted:
+
+```powershell
+Remove-Item -Recurse -Force .\.venv_backup
+```
+
+The virtual environment is excluded from GitHub through `.gitignore`.
+
+Do not upload the backup environment to GitHub.
+
+Recreating the virtual environment does not require model retraining or application code modification.
+
+Do not modify the model metadata or bypass the environment compatibility checks.
+
 ### Dependency Installation Error
 
 Verify the Python version:
@@ -956,6 +1111,14 @@ python -m scripts.update_threat_feeds --openphish
 ```
 
 Open the extension popup and refresh threat protection.
+
+If the update fails, inspect the threat intelligence log:
+
+```powershell
+Get-Content .\logs\threat_updates.log -Tail 30
+```
+
+Check internet connectivity, HTTP response codes, and the reported error messages.
 
 ### Extension Not Working
 
@@ -1071,6 +1234,7 @@ These items are documented as future scope and are not part of the current compl
 | FastAPI Backend | Implemented |
 | Chrome Extension | Implemented |
 | Advanced Browser Protection | Implemented within limited scope |
+| Threat Intelligence Logging | Implemented |
 | Pre-trained Model Availability | Completed |
 | Dependency Version Configuration | Completed |
 | GitHub Repository Setup | Completed |
@@ -1087,7 +1251,9 @@ Final implementation checkpoint:
 
 G.4.4 - Part F.5: Content Script Synchronization
 
-Further application development has been discontinued at the current functional prototype stage.
+The current development phase has been completed, resulting in a functional research prototype.
+
+Further enhancements and experimental validation are documented under Future Scope.
 
 The application is available for direct installation using the included pre-trained model.
 
@@ -1146,6 +1312,8 @@ Machine Learning for Early Detection of Phishing Websites demonstrates the integ
 The selected Random Forest model achieved 95.75% accuracy on the recorded held-out test dataset.
 
 The application successfully demonstrated suspicious URL recognition, security explanations, and navigation withholding in selected controlled browser tests.
+
+The threat intelligence logging mechanism provides historical information about feed updates, successful database operations, and update failures.
 
 Independent installation testing confirmed that the application can be installed and started using the included pre-trained model without downloading the training dataset, executing Jupyter notebooks, or retraining the model.
 
