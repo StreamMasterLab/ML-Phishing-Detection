@@ -11,7 +11,9 @@ from starlette.concurrency import run_in_threadpool
 from backend.config import (
     APP_NAME,
     APP_VERSION,
-    ENABLE_EXPLANATIONS
+    ENABLE_EXPLANATIONS,
+    MODEL_VERSION,
+    MODEL_DIRECTORY
 )
 
 from backend.schemas import (
@@ -20,13 +22,16 @@ from backend.schemas import (
     HealthResponse
 )
 
+from src.predict import PhishingPredictor
 from src.decision_engine import HybridDecisionEngine
 from src.threat_rules import prepare_threat_urls
 from src.warmup import warmup_engine
 
+
 logging.basicConfig(level=logging.INFO)
 
 logger = logging.getLogger(__name__)
+
 
 # ==========================================
 # APPLICATION LIFESPAN
@@ -35,53 +40,171 @@ logger = logging.getLogger(__name__)
 @asynccontextmanager
 async def lifespan(app: FastAPI):
 
-    logger.info("Initializing hybrid detection engine")
+    logger.info(
+        "Initializing hybrid detection engine"
+    )
+
+    logger.info(
+        "Configured model version: %s",
+        MODEL_VERSION
+    )
+
+    logger.info(
+        "Model directory: %s",
+        MODEL_DIRECTORY
+    )
+
+    # Validate model artifacts.
+
+    required_files = [
+
+        MODEL_DIRECTORY / "best_model.joblib",
+
+        MODEL_DIRECTORY / "model_metadata.json"
+    ]
+
+    for file_path in required_files:
+
+        if not file_path.is_file():
+
+            raise RuntimeError(
+                f"Required model file missing: {file_path}"
+            )
+
+    # Load configured model.
+
+    predictor = await run_in_threadpool(
+
+        PhishingPredictor,
+
+        MODEL_DIRECTORY
+    )
+
+    if predictor.model_version != MODEL_VERSION:
+
+        raise RuntimeError(
+            "Configured model version does not "
+            "match loaded model metadata."
+        )
+
+    logger.info(
+        "Model loaded: %s",
+        predictor.model_name
+    )
+
+    logger.info(
+        "Model version: %s",
+        predictor.model_version
+    )
+
+    logger.info(
+        "Feature version: %s",
+        predictor.feature_version
+    )
+
+    logger.info(
+        "Feature count: %s",
+        len(predictor.feature_columns)
+    )
+
+    logger.info(
+        "Candidate threshold: %.6f",
+        predictor.threshold
+    )
+
+    # Initialize hybrid detection engine.
 
     app.state.engine = HybridDecisionEngine(
+
+        predictor=predictor,
+
         enable_explanations=ENABLE_EXPLANATIONS
     )
 
     app.state.analysis_lock = Lock()
 
-    logger.info("Hybrid detection engine initialized")
-
-    # ======================================
-    # NEW: MODEL AND SHAP WARM-UP
-    # ======================================
-
-    logger.info("Starting model and SHAP warm-up")
-
-    app.state.warmup_report = await run_in_threadpool(
-        warmup_engine,
-        app.state.engine
-    )
-
     logger.info(
-        "Warm-up status: %s",
-        app.state.warmup_report.get("status")
+        "Hybrid detection engine initialized"
     )
 
-    logger.info("Backend ready to accept requests")
+    try:
 
-    yield
+        # Model and SHAP warm-up.
 
-    app.state.engine = None
+        logger.info(
+            "Starting model and SHAP warm-up"
+        )
 
-    logger.info("Backend shutdown completed")
+        app.state.warmup_report = (
+            await run_in_threadpool(
+
+                warmup_engine,
+
+                app.state.engine
+            )
+        )
+
+        logger.info(
+            "Warm-up status: %s",
+            app.state.warmup_report.get("status")
+        )
+
+        if not app.state.warmup_report.get(
+            "prediction_ready",
+            False
+        ):
+
+            raise RuntimeError(
+                "Prediction engine warm-up failed."
+            )
+
+        if app.state.warmup_report.get(
+            "status"
+        ) != "completed":
+
+            logger.warning(
+                "Backend initialized with degraded "
+                "explanation readiness."
+            )
+
+        logger.info(
+            "Automatic blocking: disabled"
+        )
+
+        logger.info(
+            "Backend ready to accept requests"
+        )
+
+        yield
+
+    finally:
+
+        app.state.engine = None
+
+        logger.info(
+            "Backend shutdown completed"
+        )
+
 
 # ==========================================
 # FASTAPI APPLICATION
 # ==========================================
 
 app = FastAPI(
+
     title=APP_NAME,
+
     version=APP_VERSION,
+
     description=(
-        "Machine Learning, Threat Intelligence "
-        "and Explainable AI for Phishing Detection"
+        "Machine Learning, Threat Intelligence, "
+        "Contextual Security and Explainable AI "
+        "for Phishing Detection"
     ),
+
     lifespan=lifespan
 )
+
 
 # ==========================================
 # GET DETECTION ENGINE
@@ -90,19 +213,25 @@ app = FastAPI(
 def get_engine(request: Request):
 
     engine = getattr(
+
         request.app.state,
+
         "engine",
+
         None
     )
 
     if engine is None:
 
         raise HTTPException(
+
             status_code=503,
+
             detail="Detection engine unavailable"
         )
 
     return engine
+
 
 # ==========================================
 # ROOT ENDPOINT
@@ -112,11 +241,18 @@ def get_engine(request: Request):
 def root():
 
     return {
+
         "application": APP_NAME,
+
         "version": APP_VERSION,
+
         "status": "running",
+
+        "configured_model_version": MODEL_VERSION,
+
         "documentation": "/docs"
     }
+
 
 # ==========================================
 # HEALTH CHECK
@@ -140,14 +276,44 @@ def health(request: Request):
 
     except Exception:
 
-        logger.error("Threat database unavailable")
+        logger.error(
+            "Threat database unavailable"
+        )
 
-    model_loaded = engine.predictor.model is not None
+    predictor = engine.predictor
+
+    model_loaded = predictor.model is not None
+
+    warmup_report = getattr(
+
+        request.app.state,
+
+        "warmup_report",
+
+        {}
+    )
+
+    warmup_state = warmup_report.get(
+
+        "status",
+
+        "not_initialized"
+    )
+
+    healthy = (
+
+        model_loaded
+
+        and database_available
+
+        and warmup_state == "completed"
+    )
 
     return {
+
         "status": (
             "healthy"
-            if model_loaded and database_available
+            if healthy
             else "degraded"
         ),
 
@@ -156,8 +322,24 @@ def health(request: Request):
         "threat_database_available":
             database_available,
 
+        "model_name":
+            predictor.model_name,
+
+        "model_version":
+            predictor.model_version,
+
+        "feature_version":
+            predictor.feature_version,
+
+        "feature_count":
+            len(predictor.feature_columns),
+
+        "warmup_status":
+            warmup_state,
+
         "automatic_blocking": False
     }
+
 
 # ==========================================
 # URL PREDICTION
@@ -168,7 +350,9 @@ def health(request: Request):
     response_model=PredictionResponse
 )
 def predict(
+
     payload: PredictionRequest,
+
     request: Request
 ):
 
@@ -178,18 +362,25 @@ def predict(
 
         with request.app.state.analysis_lock:
 
-            result = engine.analyze(payload.url)
+            result = engine.analyze(
+                payload.url
+            )
 
         return result
 
     except Exception:
 
-        logger.error("Prediction request failed")
+        logger.error(
+            "Prediction request failed"
+        )
 
         raise HTTPException(
+
             status_code=503,
+
             detail="URL analysis unavailable"
         )
+
 
 # ==========================================
 # MODEL INFORMATION
@@ -200,18 +391,29 @@ def model_info(request: Request):
 
     engine = get_engine(request)
 
-    metadata = engine.predictor.metadata
+    predictor = engine.predictor
+
+    metadata = predictor.metadata
 
     return {
 
-        "model_name": metadata["model_name"],
+        "model_name":
+            predictor.model_name,
 
-        "feature_count": metadata["feature_count"],
+        "model_version":
+            predictor.model_version,
 
-        "feature_columns": metadata["feature_columns"],
+        "feature_version":
+            predictor.feature_version,
+
+        "feature_count":
+            len(predictor.feature_columns),
+
+        "feature_columns":
+            predictor.feature_columns,
 
         "candidate_threshold":
-            metadata["candidate_threshold"],
+            predictor.threshold,
 
         "label_mapping_verified":
             metadata.get(
@@ -219,14 +421,45 @@ def model_info(request: Request):
                 False
             ),
 
+        "validation_metrics":
+            metadata.get(
+                "validation_metrics",
+                {}
+            ),
+
         "test_metrics":
-            metadata.get("test_metrics", {}),
+            metadata.get(
+                "test_metrics",
+                {}
+            ),
+
+        "modern_holdout_metrics":
+            metadata.get(
+                "modern_holdout_metrics",
+                {}
+            ),
+
+        "test_evaluated":
+            metadata.get(
+                "test_evaluated",
+                False
+            ),
+
+        "modern_holdout_evaluated":
+            metadata.get(
+                "modern_holdout_evaluated",
+                False
+            ),
 
         "pipeline_latency_ms":
-            metadata.get("pipeline_latency_ms", {}),
+            metadata.get(
+                "pipeline_latency_ms",
+                {}
+            ),
 
         "automatic_blocking": False
     }
+
 
 # ==========================================
 # THREAT INTELLIGENCE STATUS
@@ -258,9 +491,12 @@ def threat_status(request: Request):
     except Exception:
 
         raise HTTPException(
+
             status_code=503,
+
             detail="Threat database unavailable"
         )
+
 
 # ==========================================
 # DYNAMIC BROWSER THREAT RULES
@@ -274,11 +510,16 @@ def threat_rules(request: Request):
     try:
 
         snapshot = (
+
             engine.threat_engine
-            .get_threat_rule_snapshot(limit=1000)
+
+            .get_threat_rule_snapshot(
+                limit=1000
+            )
         )
 
         valid_urls = prepare_threat_urls(
+
             snapshot["urls"]
         )
 
@@ -290,13 +531,17 @@ def threat_rules(request: Request):
                 timezone.utc
             ).isoformat(),
 
-            "expires_at": snapshot["expires_at"],
+            "expires_at":
+                snapshot["expires_at"],
 
-            "fresh_sources": snapshot["fresh_sources"],
+            "fresh_sources":
+                snapshot["fresh_sources"],
 
-            "total_urls": len(valid_urls),
+            "total_urls":
+                len(valid_urls),
 
-            "urls": valid_urls
+            "urls":
+                valid_urls
         }
 
     except Exception:
@@ -306,19 +551,25 @@ def threat_rules(request: Request):
         )
 
         raise HTTPException(
+
             status_code=503,
+
             detail="Threat rules unavailable"
         )
 
+
 # ==========================================
-# NEW: WARM-UP MONITORING ENDPOINT
+# WARM-UP MONITORING ENDPOINT
 # ==========================================
 
 @app.get("/warmup-status")
 def warmup_status(request: Request):
 
     return getattr(
+
         request.app.state,
+
         "warmup_report",
+
         {"status": "not_initialized"}
     )

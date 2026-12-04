@@ -13,3 +13,15 @@ models/*
 !models/model_metadata.json
 
 reports/metrics/threat_feed_summary.json
+
+
+# Generated V2 research reports
+reports/v2/
+# Generated V2.1 evaluation reports
+reports/v2_1/
+
+# Temporary development files
+decision_engine_review.txt
+extension_source.zip
+*.bak
+extension/_metadata/

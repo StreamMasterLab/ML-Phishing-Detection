@@ -1,8 +1,14 @@
+
 from typing import Optional, Literal, Any
 
 from pydantic import BaseModel, Field, field_validator
 
 from backend.config import MAX_URL_LENGTH
+
+
+# ==========================================
+# PREDICTION REQUEST
+# ==========================================
 
 class PredictionRequest(BaseModel):
 
@@ -29,6 +35,77 @@ class PredictionRequest(BaseModel):
 
         return value
 
+
+# ==========================================
+# CONTEXTUAL SECURITY SIGNAL
+# ==========================================
+
+class SecuritySignal(BaseModel):
+
+    code: str
+
+    severity: Literal[
+        "high",
+        "medium",
+        "low"
+    ]
+
+    description: str
+
+
+# ==========================================
+# CONTEXTUAL OBSERVATION
+# ==========================================
+
+class ContextualObservation(BaseModel):
+
+    code: str
+
+    description: str
+
+
+# ==========================================
+# CONTEXTUAL SECURITY RESPONSE
+# ==========================================
+
+class ContextualSecurityResponse(BaseModel):
+
+    hostname: str
+
+    registered_domain: str
+
+    high_signal_count: int = Field(
+        default=0,
+        ge=0
+    )
+
+    medium_signal_count: int = Field(
+        default=0,
+        ge=0
+    )
+
+    low_signal_count: int = Field(
+        default=0,
+        ge=0
+    )
+
+    security_signals: list[SecuritySignal] = Field(
+        default_factory=list
+    )
+
+    contextual_observations: list[
+        ContextualObservation
+    ] = Field(
+        default_factory=list
+    )
+
+    website_accessed: bool = False
+
+
+# ==========================================
+# PREDICTION RESPONSE
+# ==========================================
+
 class PredictionResponse(BaseModel):
 
     decision: Literal[
@@ -41,13 +118,41 @@ class PredictionResponse(BaseModel):
 
     message: str
 
-    ml_score: Optional[float] = None
+    evidence_type: Optional[Literal[
+        "fresh_threat_intelligence",
+        "stale_threat_intelligence",
+        "ml_and_context",
+        "context_only",
+        "ml_only",
+        "no_warning_evidence"
+    ]] = None
 
-    ml_threshold: Optional[float] = None
+    ml_score: Optional[float] = Field(
+        default=None,
+        ge=0,
+        le=1
+    )
+
+    ml_threshold: Optional[float] = Field(
+        default=None,
+        ge=0,
+        le=1
+    )
 
     model_name: Optional[str] = None
 
-    predicted_label: Optional[int] = None
+    model_version: Optional[str] = None
+
+    feature_version: Optional[str] = None
+
+    feature_count: Optional[int] = Field(
+        default=None,
+        ge=1
+    )
+
+    predicted_label: Optional[
+        Literal[0, 1]
+    ] = None
 
     label_mapping_verified: bool = False
 
@@ -59,17 +164,32 @@ class PredictionResponse(BaseModel):
         default_factory=list
     )
 
+    contextual_security: Optional[
+        ContextualSecurityResponse
+    ] = None
+
     reasons: list[dict[str, Any]] = Field(
         default_factory=list
     )
 
     explanation_status: Optional[str] = None
 
-    detection_latency_ms: Optional[float] = None
+    detection_latency_ms: Optional[float] = Field(
+        default=None,
+        ge=0
+    )
 
-    total_latency_ms: Optional[float] = None
+    total_latency_ms: Optional[float] = Field(
+        default=None,
+        ge=0
+    )
 
     automatic_blocking: bool = False
+
+
+# ==========================================
+# HEALTH RESPONSE
+# ==========================================
 
 class HealthResponse(BaseModel):
 
@@ -80,3 +200,13 @@ class HealthResponse(BaseModel):
     threat_database_available: bool
 
     automatic_blocking: bool
+
+    model_name: Optional[str] = None
+
+    model_version: Optional[str] = None
+
+    feature_version: Optional[str] = None
+
+    feature_count: Optional[int] = None
+
+    warmup_status: Optional[str] = None

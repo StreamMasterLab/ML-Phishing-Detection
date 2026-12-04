@@ -41,7 +41,7 @@ async function checkBackend() {
         }
 
         backendStatus.textContent =
-            "Backend connected";
+            `Backend connected - ${SecurityPresentation.model(response.data)}`;
 
         backendStatus.className =
             "status connected";
@@ -104,7 +104,7 @@ function displayResult(data) {
         case "ALLOW":
 
             decisionElement.textContent =
-                "No Threat Detected";
+                "No Warning Evidence";
 
             resultSection.classList.add("allow");
 
@@ -114,7 +114,7 @@ function displayResult(data) {
         case "WARN":
 
             decisionElement.textContent =
-                "Suspicious URL";
+                data.evidence_type === "ml_only" ? "Uncertain ML Warning" : "Security Warning";
 
             resultSection.classList.add("warn");
 
@@ -166,36 +166,7 @@ function displayResult(data) {
             : "Unavailable";
 
 
-    const reasonsList = document.getElementById(
-        "reasons"
-    );
-
-    reasonsList.replaceChildren();
-
-
-    if (Array.isArray(data.reasons)) {
-
-        data.reasons.forEach(reason => {
-
-            const item = document.createElement("li");
-
-            item.textContent =
-                reason.description || "Detection evidence";
-
-            reasonsList.appendChild(item);
-        });
-    }
-
-
-    if (!reasonsList.children.length) {
-
-        const item = document.createElement("li");
-
-        item.textContent =
-            "No additional explanation available.";
-
-        reasonsList.appendChild(item);
-    }
+    SecurityPresentation.render(data, "reasons");
 }
 
 

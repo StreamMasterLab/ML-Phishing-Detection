@@ -13,7 +13,8 @@ const VALID_DECISIONS = new Set([
     "ALLOW",
     "WARN",
     "BLOCK_CANDIDATE",
-    "UNABLE_TO_VERIFY"
+    "UNABLE_TO_VERIFY",
+    "INVALID_URL"
 ]);
 
 let analysisPending = false;
@@ -143,83 +144,6 @@ function addReason(reason) {
 // DISPLAY SECURITY EXPLANATIONS
 // ==========================================
 
-function displayReasons(securityReasons) {
-
-    reasons.replaceChildren();
-
-    if (Array.isArray(securityReasons)) {
-
-        securityReasons.forEach(reason => {
-
-            if (typeof reason === "string") {
-
-                addReason(reason);
-
-            } else if (
-
-                reason &&
-
-                typeof reason === "object"
-
-            ) {
-
-                const description =
-
-                    reason.description ||
-
-                    reason.feature ||
-
-                    "Security indicator";
-
-                const contribution =
-                    reason.contribution;
-
-                if (Number.isFinite(contribution)) {
-
-                    const impact =
-
-                        contribution > 0
-
-                            ? "increased model risk"
-
-                            : contribution < 0
-
-                                ? "reduced model risk"
-
-                                : "no change in model risk";
-
-                    const formatted =
-
-                        (contribution > 0 ? "+" : "") +
-
-                        contribution.toFixed(4);
-
-                    addReason(
-
-                        `${description} — ${impact} ` +
-
-                        `(SHAP contribution: ${formatted})`
-                    );
-
-                } else {
-
-                    addReason(
-                        reason.message || description
-                    );
-                }
-            }
-        });
-    }
-
-    if (reasons.children.length === 0) {
-
-        addReason(
-            "No additional explanation available."
-        );
-    }
-}
-
-
 // ==========================================
 // DISPLAY PREDICTION RESULT
 // ==========================================
@@ -257,7 +181,7 @@ function displayResult(result) {
 
             : "Unavailable";
 
-    displayReasons(result.reasons);
+    SecurityPresentation.render(result, "reasons");
 
 
     // ======================================
@@ -267,7 +191,7 @@ function displayResult(result) {
     if (result.decision === "ALLOW") {
 
         title.textContent =
-            "No Threat Detected";
+            "No Warning Evidence";
 
         title.className = "safe";
 
@@ -289,7 +213,7 @@ function displayResult(result) {
     } else if (result.decision === "WARN") {
 
         title.textContent =
-            "Suspicious Website Detected";
+            result.evidence_type === "ml_only" ? "Uncertain ML Warning" : "Security Warning";
 
         title.className = "danger";
 
