@@ -1,6 +1,8 @@
 import sqlite3
 import hashlib
 
+from contextlib import closing
+
 from pathlib import Path
 from datetime import datetime, timezone
 from urllib.parse import urlsplit, urlunsplit
@@ -33,7 +35,7 @@ class ThreatIntelligence:
 
     def initialize_database(self):
 
-        with sqlite3.connect(self.db_path) as conn:
+        with closing(sqlite3.connect(self.db_path)) as conn, conn:
 
             conn.execute("""
                 CREATE TABLE IF NOT EXISTS threats (
@@ -113,7 +115,7 @@ class ThreatIntelligence:
             timezone.utc
         ).isoformat()
 
-        with sqlite3.connect(self.db_path) as conn:
+        with closing(sqlite3.connect(self.db_path)) as conn, conn:
 
             conn.execute("""
                 INSERT INTO threats (
@@ -147,7 +149,7 @@ class ThreatIntelligence:
             normalized_url
         )
 
-        with sqlite3.connect(self.db_path) as conn:
+        with closing(sqlite3.connect(self.db_path)) as conn, conn:
 
             conn.row_factory = sqlite3.Row
 
@@ -180,7 +182,7 @@ class ThreatIntelligence:
 
     def get_statistics(self):
 
-        with sqlite3.connect(self.db_path) as conn:
+        with closing(sqlite3.connect(self.db_path)) as conn, conn:
 
             total = conn.execute("""
                 SELECT COUNT(DISTINCT url_hash)
@@ -245,10 +247,10 @@ class ThreatIntelligence:
                 "Existing database preserved."
             )
 
-        with sqlite3.connect(
+        with closing(sqlite3.connect(
             self.db_path,
             timeout=30
-        ) as conn:
+        )) as conn, conn:
 
             conn.execute("""
                 CREATE TABLE IF NOT EXISTS feed_status (
@@ -306,7 +308,7 @@ class ThreatIntelligence:
 
     def get_feed_status(self):
 
-        with sqlite3.connect(self.db_path) as conn:
+        with closing(sqlite3.connect(self.db_path)) as conn, conn:
 
             conn.row_factory = sqlite3.Row
 
@@ -351,7 +353,7 @@ class ThreatIntelligence:
         normalized = self.normalize_url(url)
         url_hash = self.generate_hash(normalized)
 
-        with sqlite3.connect(self.db_path, timeout=30) as conn:
+        with closing(sqlite3.connect(self.db_path, timeout=30)) as conn, conn:
             conn.row_factory = sqlite3.Row
 
             conn.execute("""
@@ -411,7 +413,7 @@ class ThreatIntelligence:
 
         expiry_times = []
 
-        with sqlite3.connect(self.db_path) as conn:
+        with closing(sqlite3.connect(self.db_path)) as conn, conn:
 
             conn.execute("""
                 CREATE TABLE IF NOT EXISTS feed_status (
