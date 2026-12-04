@@ -1,148 +1,20 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
 <head>
-
-    <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
-    <title>Security Threat Blocked</title>
-
-    <link rel="stylesheet" href="threat_blocked.css">
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Security Threat Blocked</title>
+  <link rel="stylesheet" href="style.css">
 </head>
-
-<body>
-
-    <main class="security-card">
-
-        <div class="shield-container">
-
-            <svg viewBox="0 0 64 64"
-                 class="shield-icon"
-                 aria-hidden="true">
-
-                <path
-                    d="M32 5 L55 14 V32
-                       C55 46 43 55 32 60
-                       C21 55 9 46 9 32 V14 Z"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="3"
-                />
-
-                <path
-                    d="M32 19 V36"
-                    stroke="currentColor"
-                    stroke-width="4"
-                    stroke-linecap="round"
-                />
-
-                <circle
-                    cx="32"
-                    cy="45"
-                    r="2.5"
-                    fill="currentColor"
-                />
-
-            </svg>
-
-        </div>
-
-        <div class="security-label">
-            SECURITY THREAT DETECTED
-        </div>
-
-        <h1>Dangerous website blocked</h1>
-
-        <p class="description">
-
-            Our browser protection system has
-            prevented navigation to a destination
-            matching an installed threat rule.
-
-        </p>
-
-        <section class="details-panel">
-
-            <h2>Threat Information</h2>
-
-            <div class="metric">
-
-                <span>Detection method</span>
-
-                <strong>Threat Intelligence</strong>
-
-            </div>
-
-            <div class="metric">
-
-                <span>Threat category</span>
-
-                <strong class="danger-text">
-                    Known phishing URL
-                </strong>
-
-            </div>
-
-            <div class="metric">
-
-                <span>Protection layer</span>
-
-                <strong>Browser DNR Engine</strong>
-
-            </div>
-
-            <div class="metric">
-
-                <span>Security action</span>
-
-                <strong class="success-text">
-                    Navigation prevented
-                </strong>
-
-            </div>
-
-        </section>
-
-        <section class="explanation-panel">
-
-            <h2>Why was this website blocked?</h2>
-
-            <p>
-
-                The requested destination matched
-                an installed phishing threat rule.
-
-                Such websites may attempt to steal
-                passwords, banking information,
-                or other sensitive personal data.
-
-            </p>
-
-        </section>
-
-        <button id="return-btn">
-
-            Return to Safety
-
-        </button>
-
-        <footer>
-
-            AI Phishing Detection
-            <span>•</span>
-            Research Prototype
-
-        </footer>
-
-    </main>
-
-    <script src="threat_blocked.js"></script>
+<body class="full-page">
+  <div class="page-shell"><header class="brand"><div class="brand-icon"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 3 27 7v9c0 6-5 10-11 13C10 26 5 22 5 16V7L16 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m11 16 3 3 7-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><span class="eyebrow">BROWSER SECURITY</span><div class="brand-name">AI Phishing Detection</div></div><span class="version">v1.9.0</span></header>
+  <main class="security-card danger-card">
+    <div class="page-intro"><div class="scanner-icon danger-icon"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 3 27 7v9c0 6-5 10-11 13C10 26 5 22 5 16V7L16 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 10v8m0 4v.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg></div><p class="eyebrow danger">THREAT RULE MATCH</p><h1 class="danger">Destination blocked</h1><p class="description">The requested navigation matched an installed browser threat rule and was prevented.</p></div>
+    <section class="detail-panel"><h2>Threat information</h2><div class="metric"><span>Detection method</span><strong>Installed threat rule</strong></div><div class="metric"><span>Protection layer</span><strong>Browser DNR engine</strong></div><div class="metric"><span>Security action</span><strong class="danger">Navigation prevented</strong></div></section>
+    <section class="detail-panel"><h2>Why was this blocked?</h2><p>Threat rules restrict access to listed destinations, including controlled test URLs. Phishing websites may attempt to collect passwords, banking information or other sensitive data.</p></section><button id="return-btn" type="button">Return to Safety</button>
+  </main>
+  <footer><span class="footer-mark"></span> Research prototype · ML scores are not proof of safety.</footer></div>
+  <script src="threat_blocked.js"></script>
 
 </body>
-
 </html>

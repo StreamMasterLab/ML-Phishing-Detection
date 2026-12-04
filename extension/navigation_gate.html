@@ -1,65 +1,27 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Security Navigation Gate</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="full-page">
+  <div class="page-shell"><header class="brand"><div class="brand-icon"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 3 27 7v9c0 6-5 10-11 13C10 26 5 22 5 16V7L16 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m11 16 3 3 7-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><span class="eyebrow">BROWSER SECURITY</span><div class="brand-name">AI Phishing Detection</div></div><span class="version">v1.9.0</span></header>
+  <main class="security-card ">
+    <div class="page-intro"><div class="scanner-icon"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 3 27 7v9c0 6-5 10-11 13C10 26 5 22 5 16V7L16 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m11 16 3 3 7-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><div id="spinner" class="spinner" aria-hidden="true"></div></div><p class="eyebrow">NAVIGATION VERIFICATION</p>
+    <h1 id="status-title" aria-live="polite">Analyzing Website</h1><p id="status-message" class="description" role="status">Checking the requested destination before continuing.</p></div>
+    <section class="detail-panel" aria-label="Analysis details">
+      <div class="metric "><span>Destination</span><strong id="destination">—</strong></div><div class="metric "><span>Decision</span><strong id="decision">Checking</strong></div><div class="metric "><span>ML class-1 score</span><strong id="ml-score">Pending</strong></div><div class="metric "><span>Analysis time</span><strong id="latency">—</strong></div><div class="metric "><span>Evidence</span><strong id="evidence-type">—</strong></div><div class="metric "><span>Model</span><strong id="active-model">—</strong></div>
+      <p class="fineprint">ML score is not a calibrated phishing probability.</p>
+    </section>
+    <section class="detail-panel"><h2>Security explanation</h2><ul id="reasons" class="reason-list"></ul></section>
+    <button id="return-btn" type="button">Return to Safety</button>
+  </main>
+  <footer><span class="footer-mark"></span> Research prototype · ML scores are not proof of safety.</footer></div>
+  <script src="url_validator.js"></script>
+  <script src="security_presentation.js"></script>
+  <script src="navigation_gate.js"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-    <title>AI Security Navigation Gate</title>
-
-    <link rel="stylesheet" href="navigation_gate.css" />
-  </head>
-
-  <body>
-    <main class="security-card">
-      <div id="spinner" class="spinner"></div>
-
-      <p class="security-label">AI BROWSER PROTECTION</p>
-
-      <h1 id="status-title">Analyzing Website</h1>
-
-      <p id="status-message">
-        Please wait while our security engine analyzes the requested
-        destination.
-      </p>
-
-      <section class="details">
-        <div class="detail-row">
-          <span>Destination</span>
-          <strong id="destination">--</strong>
-        </div>
-
-        <div class="detail-row">
-          <span>ML Score</span>
-          <strong id="ml-score">Pending</strong>
-        </div>
-
-        <div class="detail-row">
-          <span>Decision</span>
-          <strong id="decision">Checking</strong>
-        </div>
-
-        <div class="detail-row">
-          <span>Analysis Time</span>
-          <strong id="latency">--</strong>
-        </div>
-      </section>
-
-      <section class="details">
-        <p>Evidence: <strong id="evidence-type">--</strong></p><p>Model: <strong id="active-model">--</strong></p>
-        <p>ML score is not a calibrated phishing probability.</p>
-        <h3>Security Explanation</h3>
-
-        <ul id="reasons"></ul>
-      </section>
-
-      <button id="return-btn">Return to Safety</button>
-
-      <footer>Machine Learning • Threat Intelligence • Explainable AI</footer>
-    </main>
-
-    <script src="url_validator.js"></script>
-    <script src="security_presentation.js"></script>
-    <script src="navigation_gate.js"></script>
-  </body>
+</body>
 </html>

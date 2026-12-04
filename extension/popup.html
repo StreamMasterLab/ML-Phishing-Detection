@@ -1,106 +1,49 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-    <title>AI Phishing Detection</title>
-
-    <link rel="stylesheet" href="style.css" />
-  </head>
-
-  <body>
-    <header>
-      <h1>AI Phishing Detection</h1>
-
-      <p>Intelligent Browser Protection</p>
-    </header>
-
-    <div id="backend-status" class="status">Checking backend connection...</div>
-
-    <section id="protection-panel">
-      <h3>Browser Protection</h3>
-
-      <p id="protection-status">Checking protection status...</p>
-
-      <div class="metric">
-        <span>Installed Threat Rules</span>
-
-        <strong id="rule-count">0</strong>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Phishing Detection</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="popup-page">
+  <header class="brand"><div class="brand-icon"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 3 27 7v9c0 6-5 10-11 13C10 26 5 22 5 16V7L16 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m11 16 3 3 7-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><span class="eyebrow">BROWSER SECURITY</span><div class="brand-name">AI Phishing Detection</div></div><span class="version">v1.9.0</span></header>
+  <main class="dashboard">
+    <section class="panel" aria-labelledby="protection-heading">
+      <div class="section-heading"><h2 id="protection-heading">Protection overview</h2><span class="micro">LOCAL</span></div>
+      <div id="backend-status" class="status" role="status">Checking backend connection…</div>
+      <div id="protection-panel">
+        <p id="protection-status" class="status" role="status">Checking threat rules…</p>
+        <div class="rule-summary"><strong id="rule-count">—</strong><span>Installed dynamic<br>threat rules</span></div>
+        <div class="metrics">
+          <div class="metric "><span>Last synchronization</span><strong id="last-sync">—</strong></div>
+          <div class="metric "><span>Feed expiry</span><strong id="feed-expiry">—</strong></div>
+          <div class="metric "><span>Last synced sources</span><strong id="feed-sources">—</strong></div>
+        </div>
+        <button type="button" class="secondary" id="sync-rules-btn">Refresh Threat Protection</button>
       </div>
-
-      <div class="metric">
-        <span>Last Synchronization</span>
-
-        <strong id="last-sync">--</strong>
-      </div>
-
-      <div class="metric">
-        <span>Feed Expiry</span>
-
-        <strong id="feed-expiry">--</strong>
-      </div>
-
-      <button id="sync-rules-btn">Refresh Threat Protection</button>
+      <p class="fineprint">Checks supported HTTP/HTTPS GET navigation. Local hosts, POST and some browser-served requests are outside broad interception.</p>
     </section>
-    <main>
-      <label for="url-input"> Website URL </label>
-
-      <input
-        type="text"
-        id="url-input"
-        maxlength="8192"
-        placeholder="https://example.com"
-        autocomplete="off"
-        spellcheck="false"
-      />
-
-      <button id="current-tab-btn">Use Current Website</button>
-
-      <button id="analyze-btn">Analyze URL</button>
-
-      <section id="result" hidden>
-        <h2 id="decision"></h2>
-
-        <p id="message"></p>
-
-        <div class="metric">
-          <span>ML Class-1 Score</span>
-
-          <strong id="ml-score">--</strong>
-        </div>
-
-        <div class="metric">
-          <span>Threat Intelligence</span>
-
-          <strong id="threat-status">--</strong>
-        </div>
-
-        <div class="metric">
-          <span>Analysis Time</span>
-
-          <strong id="latency">--</strong>
-        </div>
-
-        <p>Evidence: <strong id="evidence-type">--</strong></p><p>Model: <strong id="active-model">--</strong></p>
-        <p>ML score is not a calibrated phishing probability.</p>
-        <h3>Detection Reasons</h3>
-
-        <ul id="reasons"></ul>
-      </section>
-
+    <section class="panel" aria-labelledby="analyze-heading">
+      <div class="section-heading"><h2 id="analyze-heading">Analyze a website</h2><span class="micro">ON DEMAND</span></div>
+      <label for="url-input">Website URL</label>
+      <input type="text" inputmode="url" id="url-input" maxlength="8192" placeholder="https://example.com" autocomplete="off" spellcheck="false" aria-describedby="error-message">
+      <div class="actions"><button class="secondary" type="button" id="current-tab-btn">Use Current Website</button><button type="button" id="analyze-btn">Analyze URL</button></div>
       <p id="error-message" role="alert"></p>
-    </main>
+      <section id="result" hidden aria-labelledby="decision" aria-live="polite">
+        <p class="eyebrow">ANALYSIS RESULT</p><h2 id="decision"></h2><p id="message"></p>
+        <div class="score-panel"><span>ML class-1 score</span><strong id="ml-score">—</strong><p>Not a calibrated phishing probability.</p></div>
+        <div class="metric "><span>Threat intelligence</span><strong id="threat-status">—</strong></div>
+        <div class="metric "><span>Analysis time</span><strong id="latency">—</strong></div>
+        <div class="metric "><span>Evidence</span><strong id="evidence-type">—</strong></div>
+        <div class="metric "><span>Model</span><strong id="active-model">—</strong></div>
+        <h3>Detection reasons</h3><ul id="reasons" class="reason-list"></ul>
+      </section>
+    </section>
+  </main>
+  <footer><span class="footer-mark"></span> Research prototype · ML scores are not proof of safety.</footer>
+  <script src="security_presentation.js"></script>
+  <script src="popup.js"></script>
 
-    <footer>
-      <p>
-        Research prototype — known-threat rules and experimental ML navigation
-        checks
-      </p>
-    </footer>
-
-    <script src="security_presentation.js"></script>
-    <script src="popup.js"></script>
-  </body>
+</body>
 </html>

@@ -1,101 +1,21 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
 <head>
-
-    <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
-    <title>Security Warning</title>
-
-    <link rel="stylesheet" href="style.css">
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Security Warning</title>
+  <link rel="stylesheet" href="style.css">
 </head>
-
-<body class="security-page">
-
-    <main class="security-card warning-card">
-
-        <div class="security-symbol">
-
-            &#9888;
-
-        </div>
-
-        <h1 id="warning-title">
-
-            Navigation Stopped
-
-        </h1>
-
-        <p id="warning-message">
-
-            Retrieving security information...
-
-        </p>
-
-        <div class="security-details">
-
-            <p>
-
-                Destination:
-
-                <strong id="destination">--</strong>
-
-            </p>
-
-            <p>
-
-                ML Class-1 Score:
-
-                <strong id="risk-score">--</strong>
-
-            </p>
-
-            <p>
-
-                Threat Intelligence:
-
-                <strong id="threat-match">--</strong>
-
-            </p>
-
-            <p>
-
-                Analysis Time:
-
-                <strong id="analysis-time">--</strong>
-
-            </p>
-
-        </div>
-
-        <p>Evidence: <strong id="evidence-type">--</strong></p><p>Model: <strong id="active-model">--</strong></p>
-        <p>ML score is not a calibrated phishing probability.</p>
-        <h2>Why was navigation stopped?</h2>
-
-        <ul id="warning-reasons"></ul>
-
-        <button id="close-page">
-
-            Close This Tab
-
-        </button>
-
-        <p class="muted">
-
-            Research prototype. A model prediction
-            is not conclusive proof of phishing.
-
-        </p>
-
-    </main>
-
-    <script src="security_presentation.js"></script>
-    <script src="blocked.js"></script>
+<body class="full-page security-page">
+  <div class="page-shell"><header class="brand"><div class="brand-icon"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 3 27 7v9c0 6-5 10-11 13C10 26 5 22 5 16V7L16 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m11 16 3 3 7-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><span class="eyebrow">BROWSER SECURITY</span><div class="brand-name">AI Phishing Detection</div></div><span class="version">v1.9.0</span></header>
+  <main class="security-card warning-card">
+    <div class="page-intro"><div class="scanner-icon warning-icon"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 3 27 7v9c0 6-5 10-11 13C10 26 5 22 5 16V7L16 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 10v8m0 4v.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg></div><p class="eyebrow warning">NAVIGATION WITHHELD</p><h1 id="warning-title" class="warning" aria-live="polite">Navigation Stopped</h1><p id="warning-message" class="description" role="status">Retrieving security information…</p></div>
+    <section class="detail-panel" aria-label="Analysis details"><div class="metric "><span>Destination</span><strong id="destination">—</strong></div><div class="metric "><span>ML class-1 score</span><strong id="risk-score">—</strong></div><div class="metric "><span>Threat intelligence</span><strong id="threat-match">—</strong></div><div class="metric "><span>Analysis time</span><strong id="analysis-time">—</strong></div><div class="metric "><span>Evidence</span><strong id="evidence-type">—</strong></div><div class="metric "><span>Model</span><strong id="active-model">—</strong></div><p class="fineprint">ML score is not a calibrated phishing probability.</p></section>
+    <section class="detail-panel"><h2>Why was navigation stopped?</h2><ul id="warning-reasons" class="reason-list"></ul></section><button id="close-page" type="button">Close This Tab</button>
+  </main>
+  <footer><span class="footer-mark"></span> Research prototype · ML scores are not proof of safety.</footer></div>
+  <script src="security_presentation.js"></script>
+  <script src="blocked.js"></script>
 
 </body>
-
 </html>

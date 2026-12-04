@@ -279,14 +279,15 @@ function displayProtectionStatus(data) {
     statusElement.textContent =
         labels[data.status] || "Status unavailable";
 
-    statusElement.className =
-        data.status === "active"
-            ? "connected"
-            : "disconnected";
+    statusElement.className = "status " + (
+        data.status === "active" ? "connected" :
+        ["expired", "sync_failed", "no_fresh_feed", "no_supported_rules"].includes(data.status)
+            ? "degraded" : "disconnected"
+    );
 
 
     document.getElementById("rule-count")
-        .textContent = data.installedRules ?? 0;
+        .textContent = Number.isInteger(data.installedRules) ? data.installedRules : "—";
 
 
     document.getElementById("last-sync")
@@ -295,11 +296,25 @@ function displayProtectionStatus(data) {
 
     document.getElementById("feed-expiry")
         .textContent = formatDate(data.expiresAt);
+
+    document.getElementById("feed-sources").textContent =
+        Array.isArray(data.freshSources) && data.freshSources.length
+            ? data.freshSources.join(", ") : "—";
 }
 
 
+function showProtectionUnavailable(message) {
+    const status = document.getElementById("protection-status");
+    status.textContent = message;
+    status.className = "status disconnected";
+    for (const id of ["rule-count", "last-sync", "feed-expiry", "feed-sources"]) {
+        document.getElementById(id).textContent = "—";
+    }
+}
+
 async function loadProtectionStatus() {
 
+    syncRulesButton.disabled = true;
     try {
 
         const response =
@@ -319,9 +334,9 @@ async function loadProtectionStatus() {
 
     } catch {
 
-        document.getElementById(
-            "protection-status"
-        ).textContent = "Status unavailable";
+        showProtectionUnavailable("Status unavailable");
+    } finally {
+        syncRulesButton.disabled = false;
     }
 }
 
@@ -352,9 +367,7 @@ async function refreshThreatProtection() {
 
     } catch {
 
-        document.getElementById(
-            "protection-status"
-        ).textContent = "Synchronization failed";
+        showProtectionUnavailable("Synchronization failed");
 
     } finally {
 
