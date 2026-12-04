@@ -3,6 +3,7 @@ import time
 import logging
 
 from src.feature_extraction import normalize_url
+from src.analysis_cache import AnalysisCache, url_cache_key
 
 from src.predict import PhishingPredictor
 
@@ -24,7 +25,9 @@ class HybridDecisionEngine:
         threat_engine=None,
         explainer=None,
         enable_explanations=True,
-        contextual_analyzer=None
+        contextual_analyzer=None,
+        cache_max_entries=256,
+        cache_ttl_seconds=60.0
     ):
 
         self.predictor = (
@@ -52,6 +55,22 @@ class HybridDecisionEngine:
         )
 
         self.automatic_blocking_enabled = False
+
+        # Only static results are cached. The predictor and analyzer belong
+        # to this engine instance; restarting the backend clears both caches.
+        self.static_cache = AnalysisCache(
+            cache_max_entries, cache_ttl_seconds
+        )
+        self.explanation_cache = AnalysisCache(
+            cache_max_entries, cache_ttl_seconds
+        )
+
+    def cache_status(self):
+        return {
+            "static_analysis": self.static_cache.stats(),
+            "explanations": self.explanation_cache.stats(),
+            "threat_decisions_cached": False
+        }
 
     # ==========================================
     # HYBRID DECISION POLICY
@@ -252,9 +271,15 @@ class HybridDecisionEngine:
         try:
             threat_result = self.threat_engine.check_fresh_url(url)
 
-            context_result = self.contextual_analyzer.analyze(url)
+            # Always consult current threat intelligence before a cache read.
+            cache_key = url_cache_key(url)
+            cached = self.static_cache.get(cache_key)
 
-            ml_result = self.predictor.predict(url)
+            if cached is None:
+                context_result = self.contextual_analyzer.analyze(url)
+                ml_result = self.predictor.predict(url)
+            else:
+                context_result, ml_result = cached
 
             decision, message = self.decide(
                 ml_result,
@@ -267,6 +292,11 @@ class HybridDecisionEngine:
                 threat_result,
                 context_result
             )
+
+            if cached is None:
+                self.static_cache.put(
+                    cache_key, (context_result, ml_result)
+                )
 
         except Exception:
 
@@ -374,46 +404,33 @@ class HybridDecisionEngine:
 
                 try:
 
-                    if self.explainer is None:
+                    ml_reasons = self.explanation_cache.get(cache_key)
 
-                        from src.explainability import URLExplainer
+                    if ml_reasons is None:
+                        if self.explainer is None:
+                            from src.explainability import URLExplainer
 
-                        self.explainer = URLExplainer(
+                            self.explainer = URLExplainer(
+                                self.predictor.model,
+                                self.predictor.feature_columns
+                            )
 
-                            self.predictor.model,
-
-                            self.predictor.feature_columns
+                        explanation = self.explainer.explain_url(
+                            url, top_n=3
                         )
+                        ml_reasons = [
+                            {
+                                "type": "machine_learning",
+                                "feature": reason["feature"],
+                                "description": reason["description"],
+                                "value": reason["value"],
+                                "contribution": reason["contribution"]
+                            }
+                            for reason in explanation["positive_reasons"]
+                        ]
+                        self.explanation_cache.put(cache_key, ml_reasons)
 
-                    explanation = (
-                        self.explainer.explain_url(
-
-                            url,
-
-                            top_n=3
-                        )
-                    )
-
-                    for reason in explanation[
-                        "positive_reasons"
-                    ]:
-
-                        reasons.append({
-
-                            "type": "machine_learning",
-
-                            "feature":
-                                reason["feature"],
-
-                            "description":
-                                reason["description"],
-
-                            "value":
-                                reason["value"],
-
-                            "contribution":
-                                reason["contribution"]
-                        })
+                    reasons.extend(ml_reasons)
 
                     explanation_status = "completed"
 

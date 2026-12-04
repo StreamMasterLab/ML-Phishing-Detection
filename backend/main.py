@@ -573,3 +573,9 @@ def warmup_status(request: Request):
 
         {"status": "not_initialized"}
     )
+
+
+# Aggregate process-local cache counters; no URLs or cache keys exposed.
+@app.get("/cache-status")
+def cache_status(request: Request):
+    return get_engine(request).cache_status()

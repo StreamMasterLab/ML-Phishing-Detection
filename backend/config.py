@@ -8,7 +8,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 APP_NAME = "Hybrid Phishing Detection API"
 
-APP_VERSION = "2.1.0"
+APP_VERSION = "2.1.1"
 
 HOST = "127.0.0.1"
 
