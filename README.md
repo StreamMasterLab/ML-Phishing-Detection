@@ -50,6 +50,23 @@ flowchart TD
 | Threat intelligence | OpenPhish, SQLite |
 | Development and testing | Git, GitHub, pytest, Node.js (JavaScript tests only), Windows PowerShell |
 
+## Required Model Package — Read Before Installation
+
+**The `main` branch contains the latest application source code, but it does not contain the trained V2.1 model files.** Cloning the repository or downloading the GitHub source ZIP is not enough to start the default backend.
+
+### How to obtain the model
+
+Contact the project maintainers to request the following files for academic, research or demonstration use. Sharing is subject to applicable model and dataset redistribution rights.
+
+| File | Description |
+| --- | --- |
+| `phishing_model_v2_1.zip` | Trained Random Forest V2.1 model and matching metadata (approximately 16.17 MB) |
+| `SHA256SUMS.txt` | SHA-256 checksum of the model ZIP for integrity verification |
+
+The package is available separately from the source code; there is currently no public model release. Existing users who already have the matching trusted V2.1 artifacts do not need to obtain the same package again.
+
+After obtaining both files, follow the model installation and checksum verification instructions below. Only load trusted Joblib model files from the maintainers: deserialization can execute code.
+
 ## Installation (Windows)
 
 ### 1. Obtain the project
@@ -65,9 +82,46 @@ If you already have a clone, commit or save your local changes first, then run `
 
 Requirements: Windows, Google Chrome, Python compatible with `requirements.txt` and the saved model metadata, and internet access for installing dependencies and updating the threat feed. Git is needed for cloning; Node.js is optional for development tests.
 
-### 2. Supply the trusted model artifacts
+### 2. Install and verify the required model
 
-The default V2.1 model requires both files:
+Obtain `phishing_model_v2_1.zip` and `SHA256SUMS.txt` directly from the project maintainers, as described in **Required Model Package** above. Save them in the same folder (the example uses Downloads). Run the following block from the cloned project root. It compares the ZIP against the supplied SHA-256 checksum before extracting anything:
+
+```powershell
+$package = Join-Path $env:USERPROFILE "Downloads\phishing_model_v2_1.zip"
+$checksum = Join-Path $env:USERPROFILE "Downloads\SHA256SUMS.txt"
+
+if (!(Test-Path -LiteralPath $package -PathType Leaf)) {
+    throw "Missing model ZIP. Contact the project maintainers."
+}
+if (!(Test-Path -LiteralPath $checksum -PathType Leaf)) {
+    throw "Missing checksum file. Obtain it from the maintainers."
+}
+
+$entry = @(Get-Content -LiteralPath $checksum | Where-Object {
+    $_ -match '^([0-9a-fA-F]{64})\s+\*?phishing_model_v2_1\.zip\s*$'
+})
+if ($entry.Count -ne 1) {
+    throw "Expected exactly one checksum for phishing_model_v2_1.zip."
+}
+$expected = ($entry[0].Trim() -split '\s+')[0]
+$actual = (Get-FileHash -LiteralPath $package -Algorithm SHA256).Hash
+if ($actual -ne $expected) {
+    throw "SHA-256 mismatch. Do not extract or load this package."
+}
+
+Write-Host "Model package checksum verified."
+New-Item -ItemType Directory -Path .\models\v2_1 -Force | Out-Null
+Expand-Archive -LiteralPath $package -DestinationPath .\models\v2_1 -Force
+
+foreach ($file in @('best_model.joblib', 'model_metadata.json')) {
+    if (!(Test-Path -LiteralPath (Join-Path '.\models\v2_1' $file) -PathType Leaf)) {
+        throw "Missing required model file: $file"
+    }
+}
+Write-Host "Required model files are present."
+```
+
+The required structure is:
 
 ```text
 models/
@@ -76,19 +130,9 @@ models/
     model_metadata.json
 ```
 
-The V2.1 files are **not included in the Git repository**. Obtain them from the project owner or your existing trusted trained model directory. The owner has prepared `phishing_model_v2_1.zip` and `SHA256SUMS.txt` locally; no public model download or release is currently available. A Git clone or GitHub Download ZIP alone is insufficient to run the default application. Model sharing is subject to the applicable redistribution rights.
+If the files are saved elsewhere, adjust the two input paths. If you already have the matching trusted V2.1 model and metadata in this directory, you can skip extraction. Back up any existing model files before replacing them.
 
-If the owner supplies the trusted ZIP, verify its SHA-256 against the checksum supplied through a trusted channel, then extract the two files into `models/v2_1/`:
-
-```powershell
-$package = Join-Path $env:USERPROFILE "Downloads\phishing_model_v2_1.zip"
-Get-FileHash $package -Algorithm SHA256
-# Compare the hash against the trusted SHA256SUMS.txt before extracting.
-New-Item -ItemType Directory -Path .\models\v2_1 -Force | Out-Null
-Expand-Archive -Path $package -DestinationPath .\models\v2_1 -Force
-```
-
-The example assumes the ZIP is in Downloads; adjust the path if necessary. Do not load untrusted joblib files, because deserialization can execute code. Preserve the matching model and metadata together; do not change version metadata merely to bypass compatibility checks.
+A matching checksum establishes file integrity relative to the supplied checksum, not model safety or authenticity by itself. Obtain the package and checksum from a trusted maintainer. Preserve the model and matching metadata together; do not edit metadata to bypass compatibility checks. Proceed to dependency installation only after the required files are present.
 
 ### 3. Set up dependencies
 
@@ -290,4 +334,4 @@ Phishing_Detection/
 
 ## Release status
 
-MCA research prototype for local demonstration. The latest application source has been merged into `main`; `research/model-v2` is retained as the development history. The local Windows launcher successfully loaded Model V2.1, completed warm-up, served the health and threat-rule endpoints, and shut down gracefully. Ten browser functionality checks were reported as passed. Public release, model distribution and fresh installation validation are deferred. The known multi-Python setup issue remains unresolved in the committed script; the manual setup above is an alternative that still needs clean-installation testing. Confirm contributor credits and applicable dataset/model licensing before distributing the model. The project is not a production-ready security product.
+MCA research prototype for local demonstration. The latest application source has been merged into `main`; `research/model-v2` is retained as the development history. The local Windows launcher successfully loaded Model V2.1, completed warm-up, served the health and threat-rule endpoints, and shut down gracefully. Ten browser functionality checks were reported as passed. Public release and fresh installation validation are deferred. The verified V2.1 ZIP package and checksum are prepared for separate private sharing by the maintainers, subject to redistribution rights; they are not included in this repository. The known multi-Python setup issue remains unresolved in the committed script; the manual setup above is an alternative that still needs clean-installation testing. Confirm contributor credits and applicable dataset/model licensing before distributing the model. The project is not a production-ready security product.
