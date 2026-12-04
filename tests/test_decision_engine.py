@@ -155,3 +155,92 @@ def test_explanation_failure():
     assert result["explanation_status"] == "failed"
 
     assert result["automatic_blocking"] is False
+
+
+class FailedPredictor:
+
+    def predict(self, url):
+        raise RuntimeError("ML prediction failure")
+
+class FailedContextAnalyzer:
+
+    def analyze(self, url):
+        raise RuntimeError("Context analysis failure")
+
+@pytest.mark.parametrize(
+    "failed_component",
+    ["predictor", "context"]
+)
+def test_fresh_threat_survives_analysis_failure(failed_component):
+
+    engine = HybridDecisionEngine(
+        predictor=(
+            FailedPredictor()
+            if failed_component == "predictor"
+            else FakePredictor()
+        ),
+        threat_engine=FakeThreatEngine(),
+        contextual_analyzer=(
+            FailedContextAnalyzer()
+            if failed_component == "context"
+            else None
+        ),
+        enable_explanations=False
+    )
+
+    result = engine.analyze("https://example.test/login")
+
+    assert result["decision"] == "BLOCK_CANDIDATE"
+    assert result["known_threat"] is True
+    assert result["fresh_threat_match"] is True
+    assert result["evidence_type"] == "fresh_threat_intelligence"
+    assert result["automatic_blocking"] is False
+
+class FailedPredictor:
+
+    def predict(self, url):
+        raise RuntimeError("ML prediction failure")
+
+class FailedContextAnalyzer:
+
+    def analyze(self, url):
+        raise RuntimeError("Context analysis failure")
+
+@pytest.mark.parametrize(
+    "failed_component",
+    ["predictor", "context"]
+)
+def test_fresh_threat_survives_analysis_failure(
+    failed_component
+):
+
+    engine = HybridDecisionEngine(
+        predictor=(
+            FailedPredictor()
+            if failed_component == "predictor"
+            else FakePredictor()
+        ),
+        threat_engine=FakeThreatEngine(),
+        contextual_analyzer=(
+            FailedContextAnalyzer()
+            if failed_component == "context"
+            else None
+        ),
+        enable_explanations=False
+    )
+
+    result = engine.analyze(
+        "https://example.test/login"
+    )
+
+    assert result["decision"] == "BLOCK_CANDIDATE"
+
+    assert result["known_threat"] is True
+
+    assert result["fresh_threat_match"] is True
+
+    assert result["evidence_type"] == (
+        "fresh_threat_intelligence"
+    )
+
+    assert result["automatic_blocking"] is False

@@ -13,7 +13,8 @@ const VALID_DECISIONS = new Set([
     "ALLOW",
     "WARN",
     "BLOCK_CANDIDATE",
-    "UNABLE_TO_VERIFY"
+    "UNABLE_TO_VERIFY",
+    "INVALID_URL"
 ]);
 
 let analysisPending = false;
@@ -143,83 +144,6 @@ function addReason(reason) {
 // DISPLAY SECURITY EXPLANATIONS
 // ==========================================
 
-function displayReasons(securityReasons) {
-
-    reasons.replaceChildren();
-
-    if (Array.isArray(securityReasons)) {
-
-        securityReasons.forEach(reason => {
-
-            if (typeof reason === "string") {
-
-                addReason(reason);
-
-            } else if (
-
-                reason &&
-
-                typeof reason === "object"
-
-            ) {
-
-                const description =
-
-                    reason.description ||
-
-                    reason.feature ||
-
-                    "Security indicator";
-
-                const contribution =
-                    reason.contribution;
-
-                if (Number.isFinite(contribution)) {
-
-                    const impact =
-
-                        contribution > 0
-
-                            ? "increased model risk"
-
-                            : contribution < 0
-
-                                ? "reduced model risk"
-
-                                : "no change in model risk";
-
-                    const formatted =
-
-                        (contribution > 0 ? "+" : "") +
-
-                        contribution.toFixed(4);
-
-                    addReason(
-
-                        `${description} — ${impact} ` +
-
-                        `(SHAP contribution: ${formatted})`
-                    );
-
-                } else {
-
-                    addReason(
-                        reason.message || description
-                    );
-                }
-            }
-        });
-    }
-
-    if (reasons.children.length === 0) {
-
-        addReason(
-            "No additional explanation available."
-        );
-    }
-}
-
-
 // ==========================================
 // DISPLAY PREDICTION RESULT
 // ==========================================
@@ -257,7 +181,7 @@ function displayResult(result) {
 
             : "Unavailable";
 
-    displayReasons(result.reasons);
+    SecurityPresentation.render(result, "reasons");
 
 
     // ======================================
@@ -267,7 +191,7 @@ function displayResult(result) {
     if (result.decision === "ALLOW") {
 
         title.textContent =
-            "No Threat Detected";
+            "No Warning Evidence";
 
         title.className = "safe";
 
@@ -289,7 +213,7 @@ function displayResult(result) {
     } else if (result.decision === "WARN") {
 
         title.textContent =
-            "Suspicious Website Detected";
+            result.evidence_type === "ml_only" ? "Uncertain ML Warning" : "Security Warning";
 
         title.className = "danger";
 
@@ -587,12 +511,31 @@ async function analyzeNavigation() {
 
         } else if (stage === "authorization") {
 
-            displayError(
+            // Keep the completed prediction visible. Authorization is
+            // a separate operation and its failure must not grant access.
+            spinner.style.display = "none";
+            title.textContent = "Navigation Permission Unavailable";
+            title.className = "warning";
+            decision.textContent = "UNABLE_TO_VERIFY";
+            decision.className = "warning";
+            message.textContent = "Navigation remains paused.";
 
-                "Navigation permission could not be granted. " +
-
-                "The destination remains unauthorized."
-            );
+            const details = String(error.message || "");
+            const diagnostic = details.match(/^AUTH_[A-Z_]+:/)?.[0];
+            const knownErrors = new Map([
+                ["Navigation was not approved by the security engine", "AUTH_BACKEND_NOT_APPROVED"],
+                ["Unauthorized navigation request", "AUTH_SENDER_MISMATCH"],
+                ["Invalid browser context", "AUTH_INVALID_CONTEXT"],
+                ["Destination is not eligible for authorization", "AUTH_INELIGIBLE_URL"],
+                ["Authorization already in progress for this tab", "AUTH_PENDING"],
+                ["A navigation permission is already active for this tab", "AUTH_ACTIVE_PERMISSION"],
+                ["No navigation permission slots available", "AUTH_NO_SLOTS"],
+                ["Unsupported navigation URL pattern", "AUTH_REGEX_UNSUPPORTED"]
+            ]);
+            const code = diagnostic ? diagnostic.slice(0, -1) :
+                (knownErrors.get(details) || "AUTH_UNKNOWN");
+            addReason("Navigation permission could not be granted. " +
+                "The destination remains unauthorized. Error: " + code);
 
         } else if (error.name === "AbortError") {
 

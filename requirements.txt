@@ -18,3 +18,4 @@ python-dotenv==1.1.0
 pytest==8.3.4
 httpx==0.28.1
 scipy==1.15.3
+tranco==0.8.1

@@ -565,6 +565,15 @@ async function handleMessage(message, sender) {
             return await analyzeURL(message.url);
 
 
+        case "GET_NAVIGATION_COVERAGE":
+
+            if (!Number.isInteger(sender.tab?.id) || sender.frameId !== 0) {
+                throw new Error("Unsupported browser context");
+            }
+
+            return await NavigationRules.initialize();
+
+
         case "INTERCEPT_NAVIGATION":
 
             return await interceptNavigation(

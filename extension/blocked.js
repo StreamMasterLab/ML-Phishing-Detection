@@ -39,7 +39,7 @@ function displayWarning(data) {
 
         setText(
             "warning-title",
-            "Suspicious Website"
+            result.evidence_type === "ml_only" ? "Uncertain ML Warning" : "Security Warning"
         );
 
     } else {
@@ -98,59 +98,7 @@ function displayWarning(data) {
     );
 
 
-    const reasonsList = document.getElementById(
-        "warning-reasons"
-    );
-
-    reasonsList.replaceChildren();
-
-
-    for (const reason of result.reasons || []) {
-
-        const item = document.createElement("li");
-
-        if (reason.type === "machine_learning") {
-
-            item.textContent =
-
-                `${reason.description} ` +
-
-                `(value: ${reason.value}) ` +
-
-                `increased the model's class-1 score.`;
-
-        } else if (
-            reason.type === "threat_intelligence"
-        ) {
-
-            item.textContent =
-
-                `${reason.description} ` +
-
-                `Source: ${(reason.sources || []).join(", ")}`;
-
-        } else {
-
-            item.textContent =
-                reason.description || "Security evidence";
-        }
-
-        reasonsList.appendChild(item);
-    }
-
-
-    if (!reasonsList.children.length) {
-
-        const item = document.createElement("li");
-
-        item.textContent =
-
-            "No additional explanation is available. " +
-
-            "Navigation has not been authorized.";
-
-        reasonsList.appendChild(item);
-    }
+    SecurityPresentation.render(result, "warning-reasons");
 }
 
 

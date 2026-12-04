@@ -1,6 +1,8 @@
 import sqlite3
 import hashlib
 
+from contextlib import closing
+
 from pathlib import Path
 from datetime import datetime, timezone
 from urllib.parse import urlsplit, urlunsplit
@@ -33,7 +35,7 @@ class ThreatIntelligence:
 
     def initialize_database(self):
 
-        with sqlite3.connect(self.db_path) as conn:
+        with closing(sqlite3.connect(self.db_path)) as conn, conn:
 
             conn.execute("""
                 CREATE TABLE IF NOT EXISTS threats (
@@ -113,7 +115,7 @@ class ThreatIntelligence:
             timezone.utc
         ).isoformat()
 
-        with sqlite3.connect(self.db_path) as conn:
+        with closing(sqlite3.connect(self.db_path)) as conn, conn:
 
             conn.execute("""
                 INSERT INTO threats (
@@ -147,7 +149,7 @@ class ThreatIntelligence:
             normalized_url
         )
 
-        with sqlite3.connect(self.db_path) as conn:
+        with closing(sqlite3.connect(self.db_path)) as conn, conn:
 
             conn.row_factory = sqlite3.Row
 
@@ -180,7 +182,7 @@ class ThreatIntelligence:
 
     def get_statistics(self):
 
-        with sqlite3.connect(self.db_path) as conn:
+        with closing(sqlite3.connect(self.db_path)) as conn, conn:
 
             total = conn.execute("""
                 SELECT COUNT(DISTINCT url_hash)
@@ -245,10 +247,10 @@ class ThreatIntelligence:
                 "Existing database preserved."
             )
 
-        with sqlite3.connect(
+        with closing(sqlite3.connect(
             self.db_path,
             timeout=30
-        ) as conn:
+        )) as conn, conn:
 
             conn.execute("""
                 CREATE TABLE IF NOT EXISTS feed_status (
@@ -306,7 +308,7 @@ class ThreatIntelligence:
 
     def get_feed_status(self):
 
-        with sqlite3.connect(self.db_path) as conn:
+        with closing(sqlite3.connect(self.db_path)) as conn, conn:
 
             conn.row_factory = sqlite3.Row
 
@@ -324,90 +326,85 @@ class ThreatIntelligence:
 
         return [dict(row) for row in rows]
 
-    def is_feed_fresh(self, source, max_age_hours=24):
+    @staticmethod
+    def _timestamp_is_fresh(updated_at, now, max_age_hours=24):
+        try:
+            updated = datetime.fromisoformat(updated_at)
+            age = (now - updated).total_seconds()
+            return 0 <= age < max_age_hours * 3600
+        except (ValueError, TypeError, OverflowError):
+            return False
 
+    def is_feed_fresh(self, source, max_age_hours=24):
         statuses = self.get_feed_status()
+        now = datetime.now(timezone.utc)
 
         for status in statuses:
-
             if status["source"] == source:
-
-                updated_at = datetime.fromisoformat(
-                    status["updated_at"]
+                return self._timestamp_is_fresh(
+                    status["updated_at"],
+                    now,
+                    max_age_hours
                 )
-
-                age = (
-                    datetime.now(timezone.utc)
-                    - updated_at
-                ).total_seconds() / 3600
-
-                return 0 <= age <= max_age_hours
 
         return False
 
     def check_fresh_url(self, url):
+        normalized = self.normalize_url(url)
+        url_hash = self.generate_hash(normalized)
 
-        result = self.check_url(url)
+        with closing(sqlite3.connect(self.db_path, timeout=30)) as conn, conn:
+            conn.row_factory = sqlite3.Row
 
-        freshness_limits = {
+            conn.execute("""
+                CREATE TABLE IF NOT EXISTS feed_status (
+                    source TEXT PRIMARY KEY,
+                    updated_at TEXT NOT NULL,
+                    record_count INTEGER NOT NULL
+                )
+            """)
 
-            "OpenPhish": 24,
+            conn.execute("BEGIN")
 
-            "PhishTank": 24
-        }
+            rows = conn.execute("""
+                SELECT t.*, f.updated_at AS feed_updated_at
+                FROM threats AS t
+                LEFT JOIN feed_status AS f
+                    ON t.source = f.source
+                WHERE t.url_hash = ?
+                ORDER BY t.source
+            """, (url_hash,)).fetchall()
 
+            now = datetime.now(timezone.utc)
+
+        matches = []
         fresh_sources = []
 
-        for source in result["sources"]:
+        for row in rows:
+            record = dict(row)
+            updated_at = record.pop("feed_updated_at")
+            source = record["source"]
 
-            if source in freshness_limits:
+            matches.append(record)
 
-                if self.is_feed_fresh(
-                    source,
-                    freshness_limits[source]
-                ):
-
+            if source in ("OpenPhish", "PhishTank"):
+                if self._timestamp_is_fresh(updated_at, now):
                     fresh_sources.append(source)
 
-        result["fresh_sources"] = fresh_sources
+        return {
+            "url": normalized,
+            "known_threat": bool(matches),
+            "match_type": "exact_url" if matches else "no_match",
+            "sources": [record["source"] for record in matches],
+            "matches": matches,
+            "fresh_sources": fresh_sources,
+            "fresh_threat_match": bool(fresh_sources)
+        }
 
-        result["fresh_threat_match"] = bool(
-            fresh_sources
-        )
-
-        return result    
     def get_fresh_threat_urls(self, limit=1000):
+        snapshot = self.get_threat_rule_snapshot(limit=limit)
+        return snapshot["urls"]
 
-        allowed_sources = [
-            source
-            for source in ["OpenPhish", "PhishTank"]
-            if self.is_feed_fresh(source, 24)
-        ]
-
-        if not allowed_sources:
-            return []
-
-        placeholders = ",".join(
-            "?" for _ in allowed_sources
-        )
-
-        query = f"""
-            SELECT DISTINCT url
-            FROM threats
-            WHERE source IN ({placeholders})
-            ORDER BY url
-            LIMIT ?
-        """
-
-        with sqlite3.connect(self.db_path) as conn:
-
-            rows = conn.execute(
-                query,
-                (*allowed_sources, limit)
-            ).fetchall()
-
-        return [row[0] for row in rows] 
-    
     def get_threat_rule_snapshot(self, limit=1000):
 
         now = datetime.now(timezone.utc)
@@ -416,7 +413,7 @@ class ThreatIntelligence:
 
         expiry_times = []
 
-        with sqlite3.connect(self.db_path) as conn:
+        with closing(sqlite3.connect(self.db_path)) as conn, conn:
 
             conn.execute("""
                 CREATE TABLE IF NOT EXISTS feed_status (

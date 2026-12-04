@@ -9,6 +9,18 @@
 
     let navigationPending = false;
 
+    // Only delegate broader coverage after the background verifies the
+    // installed DNR rules. Keep the existing click fallback on failure.
+    let generalInterceptionEnabled = false;
+    chrome.runtime.sendMessage({type: "GET_NAVIGATION_COVERAGE"})
+        .then(response => {
+            generalInterceptionEnabled = response?.success === true &&
+                response.data?.verified === true &&
+                response.data?.generalInterceptionEnabled === true;
+        })
+        .catch(() => {});
+
+
     const PUBLIC_TEST_HOSTS = new Set([
 
         "www.google.com",
@@ -65,6 +77,14 @@
                 return true;
             }
 
+
+            if (generalInterceptionEnabled &&
+                SUPPORTED_PROTOCOLS.includes(destination.protocol)) {
+                const hostname = destination.hostname.toLowerCase().replace(/\.$/, "");
+                return hostname !== "localhost" &&
+                    !hostname.endsWith(".localhost") &&
+                    hostname !== "127.0.0.1";
+            }
 
             // ==================================
             // EXPANDED PUBLIC WEBSITE COVERAGE
