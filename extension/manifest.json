@@ -1,13 +1,14 @@
 {
   "manifest_version": 3,
   "name": "AI Phishing Detection",
-  "version": "1.7.0",
+  "version": "1.7.3",
   "description": "AI-powered phishing detection with threat intelligence and automatic browser protection.",
   "permissions": [
     "activeTab",
     "storage",
     "declarativeNetRequest",
-    "alarms"
+    "alarms",
+    "tabs"
   ],
   "host_permissions": [
     "http://*/*",
