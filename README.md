@@ -54,12 +54,14 @@ flowchart TD
 
 ### 1. Obtain the project
 
-Use your existing project directory, or clone the development branch if you have repository access:
+Clone the `main` branch for the latest integrated application source, or use your existing project directory:
 
 ```powershell
-git clone --branch research/model-v2 https://github.com/StreamMasterLab/ML-Phishing-Detection.git Phishing_Detection
+git clone --branch main https://github.com/StreamMasterLab/ML-Phishing-Detection.git Phishing_Detection
 cd Phishing_Detection
 ```
+
+If you already have a clone, commit or save your local changes first, then run `git switch main` and `git pull --ff-only origin main`. Reload the unpacked Chrome extension after updating. Source updates do not automatically install or update the trained model.
 
 Requirements: Windows, Google Chrome, Python compatible with `requirements.txt` and the saved model metadata, and internet access for installing dependencies and updating the threat feed. Git is needed for cloning; Node.js is optional for development tests.
 
@@ -74,23 +76,44 @@ models/
     model_metadata.json
 ```
 
-These files must be obtained from the trusted project owner or your existing trained model directory. They are not assumed to be included in a Git clone. Do not load untrusted joblib files, because deserialization can execute code. Preserve the matching model and metadata together; do not change version metadata merely to bypass compatibility checks.
+The V2.1 files are **not included in the Git repository**. Obtain them from the project owner or your existing trusted trained model directory. The owner has prepared `phishing_model_v2_1.zip` and `SHA256SUMS.txt` locally; no public model download or release is currently available. A Git clone or GitHub Download ZIP alone is insufficient to run the default application. Model sharing is subject to the applicable redistribution rights.
+
+If the owner supplies the trusted ZIP, verify its SHA-256 against the checksum supplied through a trusted channel, then extract the two files into `models/v2_1/`:
+
+```powershell
+$package = Join-Path $env:USERPROFILE "Downloads\phishing_model_v2_1.zip"
+Get-FileHash $package -Algorithm SHA256
+# Compare the hash against the trusted SHA256SUMS.txt before extracting.
+New-Item -ItemType Directory -Path .\models\v2_1 -Force | Out-Null
+Expand-Archive -Path $package -DestinationPath .\models\v2_1 -Force
+```
+
+The example assumes the ZIP is in Downloads; adjust the path if necessary. Do not load untrusted joblib files, because deserialization can execute code. Preserve the matching model and metadata together; do not change version metadata merely to bypass compatibility checks.
 
 ### 3. Set up dependencies
 
-From the project root, run:
+The existing Windows development environment has been used successfully. Fresh installation is not yet fully validated. The current `setup.ps1` may fail when multiple Python executables are found on PATH, so the following manual setup is a documented alternative, not a verified clean-machine installation.
+
+Open PowerShell in the project root. If another project's virtual environment is active, deactivate it first. Identify a compatible installed Python executable (use `py -0p` if the Windows Python launcher is installed, or `Get-Command python.exe -All` to inspect available executables).
 
 ```powershell
-powershell -ExecutionPolicy RemoteSigned -File .\setup.ps1
+# Replace this example path with your actual compatible Python executable.
+$basePython = 'C:\path\to\python.exe'
+& $basePython -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe -c "from scripts.app_launcher import verify_artifacts, MODEL; verify_artifacts(MODEL); from src.predict import PhishingPredictor; PhishingPredictor(MODEL); print('V2.1 model and environment verified')"
 ```
 
-To also initialize or refresh the threat feed during setup:
+Run each command in order and resolve any error before continuing. The predictor checks the installed library versions against the model metadata. Do not edit metadata to bypass those checks.
+
+Initialize the local threat database and download the current feed (recommended):
 
 ```powershell
-powershell -ExecutionPolicy RemoteSigned -File .\setup.ps1 -RefreshThreatFeed
+.\.venv\Scripts\python.exe -m scripts.update_threat_feeds --openphish
 ```
 
-The setup creates `.venv` if necessary, installs `requirements.txt`, checks dependency compatibility, and verifies the V2.1 model. It does not automatically install the Chrome extension or configure a Windows scheduled task.
+Check the updater output for success. This step requires internet access. The setup does not automatically install the Chrome extension or configure a Windows scheduled task.
 
 ### 4. Start the backend
 
@@ -217,7 +240,7 @@ For the real browser blocking test, stop the normal backend and exit normal Chro
 - Original test dataset: 16,558 records; accuracy 96.68%, precision 89.05%, recall 79.56%, F1 84.04%, false-positive rate 1.21%. These are classifier results, not browser blocking metrics.
 - Modern holdout: 118 records with provisional labels; recall 89.66%, false-positive rate 3.33%. The holdout was previously examined and is not an independent final validation set.
 - One repeated-URL latency test: first analysis 3,991.566 ms, average of the next four cached analyses 2.238 ms. This measures backend processing of the same URL, not general website load times.
-- Latest confirmed full Python suite before launcher addition: 81 passed, 15 dependency deprecation warnings. The launcher adds five unit tests; the complete updated suite must be rerun before release.
+- Latest confirmed full Python suite before launcher addition: 81 passed, 15 dependency deprecation warnings. The launcher adds five unit tests; the expected full count is 86, but a complete final test log has not been confirmed.
 - Ten browser functionality checks were reported as passed by the developer. Controlled threat destinations previously recorded zero requests; complete browser verification and clean-machine installation remain separate release checks.
 
 The model's label mapping is not independently verified. Results use the working label convention in the datasets. Do not claim production accuracy or universal protection based on these experiments.
@@ -247,7 +270,8 @@ Phishing_Detection/
 | Symptom | Action |
 | --- | --- |
 | Port 8000 unavailable | Run `netstat -ano` and identify the listener for port 8000. Stop your old test or development server, not unrelated processes. |
-| Model missing or incompatible | Restore the matching trusted V2.1 model and metadata; run setup. |
+| Model missing or incompatible | Restore the matching trusted V2.1 model and metadata; follow the dependency setup instructions. |
+| Setup reports several Python paths in one command | Use the manual installation instructions with a single explicit Python executable. |
 | Backend offline | Start the launcher and verify `/health`. |
 | Feed expired or synchronization failed | Run the updater, check `/threat-status`, then refresh extension protection. |
 | Legitimate page flagged | Review the evidence. An ML warning alone is not proof of phishing; false positives remain possible. |
@@ -266,4 +290,4 @@ Phishing_Detection/
 
 ## Release status
 
-MCA research prototype under development on `research/model-v2`. Before publishing a release, verify the complete Windows launcher workflow, a clean installation with trusted V2.1 artifacts, automated tests, browser blocking and recovery, and scheduled feed updates. Confirm contributor credits and licensing with the project team before public distribution.
+MCA research prototype for local demonstration. The latest application source has been merged into `main`; `research/model-v2` is retained as the development history. The local Windows launcher successfully loaded Model V2.1, completed warm-up, served the health and threat-rule endpoints, and shut down gracefully. Ten browser functionality checks were reported as passed. Public release, model distribution and fresh installation validation are deferred. The known multi-Python setup issue remains unresolved in the committed script; the manual setup above is an alternative that still needs clean-installation testing. Confirm contributor credits and applicable dataset/model licensing before distributing the model. The project is not a production-ready security product.
